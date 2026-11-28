@@ -1,1081 +1,854 @@
-(function () {
-  const SAVE_KEY = "garagem_br_2d_v3";
+(() => {
+  "use strict";
 
-  const CARROS_LOJA = [
-    {
-      id: "gol_quadrado",
-      nome: "VW Gol Quadrado CL 1.8",
-      ano: 1989,
-      estilo: "hatch_quadrado",
-      motor: "AP 1.8",
-      tracao: "Dianteira",
-      peso: 930,
-      cvBase: 92,
-      torqueBase: 15.2,
-      preco: 16500,
-      corPadrao: "#dc2626"
-    },
-    {
-      id: "chevette_sl",
-      nome: "Chevrolet Chevette SL 1.6",
-      ano: 1986,
-      estilo: "sedan_antigo",
-      motor: "OHC 1.6",
-      tracao: "Traseira",
-      peso: 910,
-      cvBase: 75,
-      torqueBase: 12.6,
-      preco: 14500,
-      corPadrao: "#2563eb"
-    },
-    {
-      id: "uno_mille",
-      nome: "Fiat Uno Mille 1.0",
-      ano: 1994,
-      estilo: "hatch_compacto",
-      motor: "Fiasa / Fire 1.0",
-      tracao: "Dianteira",
-      peso: 810,
-      cvBase: 56,
-      torqueBase: 8.2,
-      preco: 11800,
-      corPadrao: "#f8fafc"
-    },
-    {
-      id: "corsa_wind",
-      nome: "Chevrolet Corsa Wind 1.6",
-      ano: 1998,
-      estilo: "hatch_redondo",
-      motor: "Família I 1.6",
-      tracao: "Dianteira",
-      peso: 895,
-      cvBase: 92,
-      torqueBase: 13.0,
-      preco: 15900,
-      corPadrao: "#64748b"
-    },
-    {
-      id: "civic_vti",
-      nome: "Honda Civic Hatch VTi",
-      ano: 1995,
-      estilo: "hatch_jdm",
-      motor: "B16A2 VTEC",
-      tracao: "Dianteira",
-      peso: 1080,
-      cvBase: 160,
-      torqueBase: 15.3,
-      preco: 38000,
-      corPadrao: "#111827"
-    },
-    {
-      id: "opala_comodoro",
-      nome: "Chevrolet Opala 4.1 6 Cil.",
-      ano: 1984,
-      estilo: "sedan_grande",
-      motor: "GM 250-S 4.1",
-      tracao: "Traseira",
-      peso: 1290,
-      cvBase: 148,
-      torqueBase: 29.5,
-      preco: 34000,
-      corPadrao: "#7f1d1d"
-    }
-  ];
+  const SAVE_KEY = "ap_garage_2d_v1_save";
 
-  const CORES_DISPONIVEIS = [
-    "#dc2626",
-    "#2563eb",
-    "#f8fafc",
-    "#111827",
-    "#eab308",
-    "#16a34a",
-    "#64748b"
-  ];
+  // Opcional: se quiser usar PNGs reais nas pastas assets/, preencha aqui.
+  // Enquanto estiver null, o jogo desenha o cenário e o Gol em Canvas 2D.
+  const CUSTOM_ASSETS = {
+    garageBg: null, // ex.: "assets/cenarios/garagem.png"
+    golBody: null   // ex.: "assets/carros/gol-quadrado.png"
+  };
 
-  const CATALOGO_PECAS = [
+  const PARTS_CATALOG = [
     {
-      id: "escape_inox",
-      nome: "Coletor Dimensionado + Escape Inox 2,5\"",
-      desc: "Libera fluxo de gases e adiciona ponteira esportiva cromada.",
-      ganho: "+9 cv • +1,5 kgfm",
-      preco: 2100,
-      cv: 9,
-      torque: 1.5
+      id: "filtro_esportivo",
+      name: "Filtro de Ar Esportivo Cônico",
+      category: "Admissão",
+      price: 650,
+      weightDelta: -1.5,
+      hpDelta: 3,
+      torqueDelta: 0.4,
+      compatiblePlatforms: ["VW_BX_AP"],
+      compatibleGearboxes: ["MQ_5M", "PV_5M"],
+      visualTag: "admissao",
+      desc: "Melhora a respiração do AP em giro alto com resposta mais direta."
     },
     {
-      id: "comando_bravo",
-      nome: "Comando Esportivo 276° + Polia Regulável",
-      desc: "Aumenta enchimento em alta rotação e deixa a lenta embaralhando.",
-      ganho: "+16 cv • +2,1 kgfm",
-      preco: 3200,
-      cv: 16,
-      torque: 2.1
+      id: "coletor_4x1",
+      name: "Coletor Dimensionado 4x1 + Escape",
+      category: "Escapamento",
+      price: 1850,
+      weightDelta: -6,
+      hpDelta: 8,
+      torqueDelta: 1.4,
+      compatiblePlatforms: ["VW_BX_AP"],
+      compatibleGearboxes: ["MQ_5M", "PV_5M"],
+      visualTag: "escape",
+      desc: "Reduz contrapressão dos gases de escape e adiciona ponteira esportiva."
     },
     {
-      id: "kit_turbo",
-      nome: "Kit Turbo (.50/.48) + Intercooler Frontal",
-      desc: "Habilita pressão de turbo na oficina e instala intercooler aparente na frente.",
-      ganho: "Libera Turbo até 2,2 bar",
-      preco: 6800,
-      cv: 18,
-      torque: 3.0,
-      habilitaTurbo: true
-    },
-    {
-      id: "bicos_80lbs",
-      nome: "Bicos Injetores 80 lbs + Bomba 12 bar",
-      desc: "Evita falta de combustível (saturação) quando você sobe a pressão do turbo.",
-      ganho: "Suporta até 1,6 bar sem falta",
-      preco: 2600,
-      cv: 4,
-      torque: 0.6,
-      capacidadeBar: 1.6
-    },
-    {
-      id: "injecao_prog",
-      nome: "Injeção Programável (FT450) + Wideband",
-      desc: "Controle fino de ponto e mistura. Necessária para pressões altas e forjado.",
-      ganho: "+12 cv • Segurança de acerto",
-      preco: 5400,
-      cv: 12,
-      torque: 1.8,
-      injecaoProg: true
-    },
-    {
-      id: "miolo_forjado",
-      nome: "Pistões e Bielas Forjados",
-      desc: "Reforça o miolo do motor para aguentar 2,2 bar sem quebrar.",
-      ganho: "Suporta 2,2 bar • +10 cv",
-      preco: 7200,
-      cv: 10,
-      torque: 1.5,
-      forjado: true
+      id: "comando_276",
+      name: "Comando de Válvulas 276°",
+      category: "Motor AP",
+      price: 2900,
+      weightDelta: 0.5,
+      hpDelta: 14,
+      torqueDelta: 1.8,
+      compatiblePlatforms: ["VW_BX_AP"],
+      compatibleGearboxes: ["MQ_5M", "PV_5M"],
+      visualTag: "comando",
+      desc: "Aumenta o tempo de abertura das válvulas; deixa a lenta mais nervosa."
     },
     {
       id: "suspensao_rosca",
-      nome: "Suspensão de Rosca + Freios Ventilados",
-      desc: "Rebaixa o carro visualmente na garagem e melhora tração na arrancada.",
-      ganho: "Visual rebaixado • +Tração",
-      preco: 2400,
-      cv: 0,
-      torque: 0,
-      rebaixar: 10
+      name: "Suspensão de Rosca Esportiva",
+      category: "Chassi",
+      price: 2200,
+      weightDelta: -3,
+      hpDelta: 0,
+      torqueDelta: 0,
+      compatiblePlatforms: ["VW_BX_AP"],
+      compatibleGearboxes: ["MQ_5M", "PV_5M"],
+      visualTag: "rebaixado",
+      desc: "Baixa a altura do Gol na garagem e firma o conjunto em curvas."
     },
     {
-      id: "rodas_weld",
-      nome: "Rodas Esportivas Aro 15\" + Pneus Semi-Slick",
-      desc: "Troca o desenho das rodas e melhora a arrancada.",
-      ganho: "Visual pista • -0,3s no 0-100",
-      preco: 3500,
-      cv: 2,
-      torque: 0.4,
-      rodaEsportiva: true
+      id: "rodas_orbital_15",
+      name: "Rodas Liga Leve Aro 15\" Estilo Orbital",
+      category: "Rodas",
+      price: 3400,
+      weightDelta: -8,
+      hpDelta: 2,
+      torqueDelta: 0.5,
+      compatiblePlatforms: ["VW_BX_AP"],
+      compatibleGearboxes: ["MQ_5M", "PV_5M"],
+      visualTag: "rodas15",
+      desc: "Conjunto mais leve que reduz massa não suspensa e muda o visual lateral."
     }
   ];
 
-  function estadoPadrao() {
+  function createDefaultState() {
     return {
-      aba: "loja",
-      dinheiro: 32000,
-      carroAtual: null
+      version: 1,
+      started: false,
+      money: 15000,
+      inventory: [], // IDs de peças compradas mas não instaladas
+      car: {
+        id: "vw_gol_cl_1988",
+        name: "VW Gol CL 1988",
+        platform: "VW_BX_AP",
+        gearbox: "MQ_5M",
+        drivetrain: "FWD",
+        engineName: "AP 1.6",
+        baseHp: 83,
+        baseTorque: 13.4,
+        baseWeight: 910,
+        bodyColor: "#b8292f",
+        installedParts: []
+      },
+      lastSavedAt: null
     };
   }
 
-  let estado = carregarEstado();
+  let state = loadState();
 
-  // Estado visual/animado em tempo real (não precisa ir para o localStorage)
-  const sim = {
-    motorLigado: false,
+  const runtime = {
+    engineOn: false,
     rpm: 0,
-    rpmAlvo: 0,
-    velocidade: 0,
-    marcha: 1,
-    rodaAngulo: 0,
-    fumaca: [],
-    chamaEscape: 0,
-    trepidacao: 0,
-    puxandoDyno: false,
-    picoCvDyno: 0,
-    zeroACem: 0,
-    ultimoTempo: performance.now(),
-    audioCtx: null
+    targetRpm: 0,
+    revTimer: 0,
+    wheelAngle: 0,
+    smokeParticles: [],
+    lastFrame: performance.now(),
+    audioCtx: null,
+    activeDrawerTab: "loja",
+    feedbackText: "Toque em Comprar para adicionar peças ao inventário ou instalar direto."
   };
 
-  function carregarEstado() {
+  function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return estadoPadrao();
+      if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
+      const def = createDefaultState();
       return {
-        aba: parsed.aba || "loja",
-        dinheiro: typeof parsed.dinheiro === "number" ? parsed.dinheiro : 32000,
-        carroAtual: parsed.carroAtual || null
+        ...def,
+        ...parsed,
+        inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+        car: {
+          ...def.car,
+          ...(parsed.car || {}),
+          installedParts: Array.isArray(parsed.car?.installedParts) ? parsed.car.installedParts : []
+        }
       };
     } catch (_) {
-      return estadoPadrao();
+      return createDefaultState();
     }
   }
 
-  function salvarEstado() {
+  function saveState(showNotice = false) {
+    state.lastSavedAt = new Date().toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(estado));
-    } catch (_) {}
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (showNotice) {
+        setFeedback(`Progresso salvo às ${state.lastSavedAt}.`);
+      }
+    } catch (_) {
+      if (showNotice) {
+        setFeedback("Não foi possível salvar no armazenamento local.");
+      }
+    }
   }
 
-  function toast(msg) {
-    const el = document.getElementById("toast-msg");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.remove("oculto");
+  function setFeedback(msg) {
+    runtime.feedbackText = msg;
+    const el = document.getElementById("drawer-feedback");
+    if (el) el.textContent = msg;
   }
 
-  function moeda(v) {
-    return Number(v || 0).toLocaleString("pt-BR", {
+  function formatBRL(value) {
+    return Number(value || 0).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
       maximumFractionDigits: 0
     });
   }
 
-  function tocarRonco(rpm, turboBar) {
+  function isPartCompatible(part, car) {
+    const platOk = !part.compatiblePlatforms || part.compatiblePlatforms.includes(car.platform);
+    const gearOk = !part.compatibleGearboxes || part.compatibleGearboxes.includes(car.gearbox);
+    return platOk && gearOk;
+  }
+
+  function computeCarStats(car) {
+    let hp = car.baseHp;
+    let torque = car.baseTorque;
+    let weight = car.baseWeight;
+    let lowered = false;
+    let sportWheels = false;
+    let sportExhaust = false;
+
+    for (const partId of car.installedParts) {
+      const part = PARTS_CATALOG.find((p) => p.id === partId);
+      if (!part) continue;
+      hp += part.hpDelta;
+      torque += part.torqueDelta;
+      weight += part.weightDelta;
+      if (part.visualTag === "rebaixado") lowered = true;
+      if (part.visualTag === "rodas15") sportWheels = true;
+      if (part.visualTag === "escape") sportExhaust = true;
+    }
+
+    const powerToWeight = (hp / Math.max(1, weight)).toFixed(3);
+
+    return {
+      hp: Math.round(hp),
+      torque: Number(torque.toFixed(1)),
+      weight: Math.round(weight),
+      powerToWeight,
+      lowered,
+      sportWheels,
+      sportExhaust
+    };
+  }
+
+  function playEnginePulse(rpm) {
     try {
-      if (!sim.audioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) sim.audioCtx = new AudioCtx();
+      if (!runtime.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        runtime.audioCtx = new AudioContext();
       }
-      if (!sim.audioCtx) return;
-      if (sim.audioCtx.state === "suspended") sim.audioCtx.resume();
-
-      const osc = sim.audioCtx.createOscillator();
-      const gain = sim.audioCtx.createGain();
-      osc.type = "sawtooth";
-      const freqBase = 34 + (rpm / 7500) * 145;
-      osc.frequency.setValueAtTime(freqBase, sim.audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.035, sim.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, sim.audioCtx.currentTime + 0.14);
-
+      if (runtime.audioCtx.state === "suspended") {
+        runtime.audioCtx.resume();
+      }
+      const now = runtime.audioCtx.currentTime;
+      const osc = runtime.audioCtx.createOscillator();
+      const gain = runtime.audioCtx.createGain();
+      osc.type = "triangle";
+      const freq = 36 + (rpm / 7200) * 125;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.03, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.12);
       osc.connect(gain);
-      gain.connect(sim.audioCtx.destination);
-      osc.start();
-      osc.stop(sim.audioCtx.currentTime + 0.14);
-
-      if (turboBar > 0.3 && rpm > 4800) {
-        const blow = sim.audioCtx.createOscillator();
-        const blowGain = sim.audioCtx.createGain();
-        blow.type = "triangle";
-        blow.frequency.setValueAtTime(1450, sim.audioCtx.currentTime);
-        blow.frequency.exponentialRampToValueAtTime(520, sim.audioCtx.currentTime + 0.18);
-        blowGain.gain.setValueAtTime(0.025, sim.audioCtx.currentTime);
-        blowGain.gain.exponentialRampToValueAtTime(0.001, sim.audioCtx.currentTime + 0.18);
-        blow.connect(blowGain);
-        blowGain.connect(sim.audioCtx.destination);
-        blow.start();
-        blow.stop(sim.audioCtx.currentTime + 0.18);
-      }
+      gain.connect(runtime.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
     } catch (_) {}
   }
 
-  function calcularMecanica() {
-    const c = estado.carroAtual;
-    if (!c) return null;
+  function buyPart(partId, installImmediately = false) {
+    const part = PARTS_CATALOG.find((p) => p.id === partId);
+    if (!part) return;
 
-    let cv = c.cvBase;
-    let torque = c.torqueBase;
-    let temTurbo = false;
-    let temBicos = false;
-    let temProg = false;
-    let temForjado = false;
-    let rebaixar = 0;
-    let rodaEsportiva = false;
-    let valorPecas = 0;
-
-    for (const id of c.pecas) {
-      const p = CATALOGO_PECAS.find((x) => x.id === id);
-      if (!p) continue;
-      cv += p.cv;
-      torque += p.torque;
-      if (p.habilitaTurbo) temTurbo = true;
-      if (p.capacidadeBar) temBicos = true;
-      if (p.injecaoProg) temProg = true;
-      if (p.forjado) temForjado = true;
-      if (p.rebaixar) rebaixar += p.rebaixar;
-      if (p.rodaEsportiva) rodaEsportiva = true;
-      valorPecas += Math.round(p.preco * 0.78);
-    }
-
-    const pressao = temTurbo ? Number(c.pressaoAlvo || 0) : 0;
-    const etanol = c.combustivel === "etanol";
-
-    if (etanol) {
-      cv = Math.round(cv * 1.08);
-      torque = torque * 1.07;
-    }
-
-    if (pressao > 0) {
-      const ganhoTurbo = 1 + pressao * (etanol ? 0.68 : 0.56);
-      cv = Math.round(cv * ganhoTurbo);
-      torque = torque * (1 + pressao * 0.62);
-    }
-
-    // Cálculo de sonda e risco de acerto
-    const misturaOffset = Number(c.mistura || 0) / 100;
-    let lambda = 0.90 - misturaOffset * 0.22 + pressao * (temBicos ? 0.03 : 0.14);
-    if (etanol) lambda -= 0.03;
-    lambda = Math.max(0.72, Math.min(1.18, lambda));
-
-    const limiteBico = temBicos ? (temProg ? 2.2 : 1.5) : 0.6;
-    const limiteMiolo = temForjado ? 2.2 : 1.1;
-
-    let statusAcerto = "Acerto Seguro";
-    let riscoQuebra = false;
-
-    if (pressao > limiteBico || lambda > 0.99) {
-      statusAcerto = "Falta de Combustível (Saturação)";
-      riscoQuebra = true;
-      cv = Math.round(cv * 0.84);
-    } else if (pressao > limiteMiolo) {
-      statusAcerto = "Excesso de Pressão no Miolo Original";
-      riscoQuebra = true;
-    }
-
-    const fatorSaude = Math.max(0.45, c.saude / 100);
-    cv = Math.round(cv * fatorSaude);
-    torque = Number((torque * fatorSaude).toFixed(1));
-
-    const relacaoPesoPotencia = c.peso / Math.max(40, cv);
-    const zeroCem = Number(Math.max(2.9, relacaoPesoPotencia * 0.78 - (rodaEsportiva ? 0.35 : 0)).toFixed(1));
-
-    return {
-      cv,
-      torque,
-      pressao,
-      lambda: Number(lambda.toFixed(2)),
-      temTurbo,
-      temBicos,
-      temProg,
-      temForjado,
-      rebaixar,
-      rodaEsportiva,
-      statusAcerto,
-      riscoQuebra,
-      zeroCem,
-      valorMercado: c.preco + valorPecas
-    };
-  }
-
-  function comprarCarro(idCarro) {
-    const modelo = CARROS_LOJA.find((x) => x.id === idCarro);
-    if (!modelo) return;
-
-    if (estado.dinheiro < modelo.preco) {
-      toast("Dinheiro insuficiente para comprar este carro.");
+    if (!isPartCompatible(part, state.car)) {
+      setFeedback(`${part.name} não é compatível com a configuração atual do carro.`);
       return;
     }
 
-    if (estado.carroAtual) {
-      const mecAtual = calcularMecanica();
-      const retorno = mecAtual ? mecAtual.valorMercado : estado.carroAtual.preco;
-      estado.dinheiro += retorno;
-      toast(`Você vendeu o carro anterior por ${moeda(retorno)} e comprou o ${modelo.nome}!`);
-    } else {
-      toast(`Parabéns! Você comprou o ${modelo.nome}.`);
-    }
-
-    estado.dinheiro -= modelo.preco;
-    estado.carroAtual = {
-      ...modelo,
-      cor: modelo.corPadrao,
-      pecas: [],
-      combustivel: "gasolina",
-      pressaoAlvo: 0,
-      mistura: 0,
-      saude: 100
-    };
-    estado.aba = "garagem";
-    sim.motorLigado = true;
-    sim.rpm = 950;
-    sim.rpmAlvo = 950;
-    tocarRonco(1200, 0);
-    salvarEstado();
-    renderizarTudo();
-  }
-
-  function alternarPeca(idPeca) {
-    const c = estado.carroAtual;
-    if (!c) return;
-    const peca = CATALOGO_PECAS.find((x) => x.id === idPeca);
-    if (!peca) return;
-
-    const idx = c.pecas.indexOf(idPeca);
-    if (idx >= 0) {
-      c.pecas.splice(idx, 1);
-      estado.dinheiro += peca.preco;
-      if (peca.habilitaTurbo) c.pressaoAlvo = 0;
-      toast(`Peça removida: ${peca.nome} (+${moeda(peca.preco)})`);
-    } else {
-      if (estado.dinheiro < peca.preco) {
-        toast("Saldo insuficiente para instalar esta peça.");
-        return;
-      }
-      estado.dinheiro -= peca.preco;
-      c.pecas.push(idPeca);
-      if (peca.habilitaTurbo && c.pressaoAlvo === 0) {
-        c.pressaoAlvo = 0.6;
-      }
-      toast(`Peça instalada: ${peca.nome} (-${moeda(peca.preco)})`);
-    }
-
-    salvarEstado();
-    renderizarTudo();
-  }
-
-  function executarTeste(tipo) {
-    const c = estado.carroAtual;
-    const mec = calcularMecanica();
-    if (!c || !mec) return;
-
-    if (c.saude <= 15) {
-      toast("Motor muito desgastado! Faça uma retífica na Oficina antes de acelerar.");
+    if (state.money < part.price) {
+      setFeedback(`Saldo insuficiente para comprar ${part.name}.`);
       return;
     }
 
-    sim.motorLigado = true;
-    sim.puxandoDyno = true;
-    sim.rpm = 2200;
-    sim.rpmAlvo = 7400;
-    sim.chamaEscape = 1.0;
-    tocarRonco(6800, mec.pressao);
+    state.money -= part.price;
 
-    if (mec.riscoQuebra) {
-      const dano = 24;
-      c.saude = Math.max(10, c.saude - dano);
-      const premioParcial = 650;
-      estado.dinheiro += premioParcial;
-      sim.picoCvDyno = mec.cv;
-      sim.zeroACem = mec.zeroCem;
-      toast(`ALERTA: ${mec.statusAcerto}! O motor sofreu dano (-${dano}% saúde). Prêmio: ${moeda(premioParcial)}.`);
+    if (installImmediately) {
+      if (!state.car.installedParts.includes(part.id)) {
+        state.car.installedParts.push(part.id);
+      }
+      setFeedback(`Comprado e instalado: ${part.name}.`);
     } else {
-      c.saude = Math.max(20, c.saude - 3);
-      const basePremio = tipo === "arrancada" ? 2100 : 1450;
-      const premio = basePremio + Math.round(mec.cv * 11);
-      estado.dinheiro += premio;
-      sim.picoCvDyno = mec.cv;
-      sim.zeroACem = mec.zeroCem;
-      toast(
-        tipo === "arrancada"
-          ? `Vitória nos 201m (${mec.zeroCem}s no 0-100)! Você ganhou ${moeda(premio)}.`
-          : `Puxada limpa no dinamômetro: ${mec.cv} cv! Prêmio: ${moeda(premio)}.`
-      );
+      state.inventory.push(part.id);
+      setFeedback(`Adicionado ao inventário: ${part.name}.`);
     }
 
-    salvarEstado();
-    renderizarTudo();
+    saveState(false);
+    renderUI();
   }
 
-  function revisarMotor() {
-    const c = estado.carroAtual;
-    if (!c) return;
-    const custo = 1800;
-    if (estado.dinheiro < custo) {
-      toast("Saldo insuficiente para retificar o motor.");
+  function installFromInventory(index) {
+    if (index < 0 || index >= state.inventory.length) return;
+    const partId = state.inventory[index];
+    const part = PARTS_CATALOG.find((p) => p.id === partId);
+    if (!part) return;
+
+    if (!isPartCompatible(part, state.car)) {
+      setFeedback(`${part.name} incompatível com ${state.car.name}.`);
       return;
     }
-    estado.dinheiro -= custo;
-    c.saude = 100;
-    salvarEstado();
-    renderizarTudo();
-    toast("Motor retificado! Saúde restaurada para 100%.");
+
+    if (state.car.installedParts.includes(partId)) {
+      setFeedback(`${part.name} já está instalado no carro.`);
+      return;
+    }
+
+    state.inventory.splice(index, 1);
+    state.car.installedParts.push(partId);
+    setFeedback(`Instalado no Gol: ${part.name}.`);
+    saveState(false);
+    renderUI();
   }
 
-  function venderCarroAtual() {
-    const mec = calcularMecanica();
-    if (!estado.carroAtual || !mec) return;
-    const valor = mec.valorMercado;
-    const nome = estado.carroAtual.nome;
-    estado.dinheiro += valor;
-    estado.carroAtual = null;
-    estado.aba = "loja";
-    sim.motorLigado = false;
-    sim.rpm = 0;
-    salvarEstado();
-    renderizarTudo();
-    toast(`Você vendeu o ${nome} por ${moeda(valor)}!`);
+  function removeInstalledPart(partId) {
+    const idx = state.car.installedParts.indexOf(partId);
+    if (idx === -1) return;
+    const part = PARTS_CATALOG.find((p) => p.id === partId);
+    state.car.installedParts.splice(idx, 1);
+    state.inventory.push(partId);
+    setFeedback(`Removido e guardado no inventário: ${part ? part.name : partId}.`);
+    saveState(false);
+    renderUI();
   }
 
-  function mudarAba(novaAba) {
-    estado.aba = novaAba;
-    salvarEstado();
-    renderizarTudo();
+  function sellInventoryItem(index) {
+    if (index < 0 || index >= state.inventory.length) return;
+    const partId = state.inventory[index];
+    const part = PARTS_CATALOG.find((p) => p.id === partId);
+    const refund = part ? Math.round(part.price * 0.7) : 200;
+    state.inventory.splice(index, 1);
+    state.money += refund;
+    setFeedback(`Vendido por ${formatBRL(refund)}: ${part ? part.name : "Peça"}.`);
+    saveState(false);
+    renderUI();
   }
 
-  function renderizarLoja() {
-    const grid = document.getElementById("lista-carros-loja");
-    if (!grid) return;
-    grid.innerHTML = "";
+  function openDrawer(tabName = "loja") {
+    runtime.activeDrawerTab = tabName;
+    document.getElementById("workshop-drawer")?.classList.remove("hidden");
+    renderDrawerTabs();
+    renderDrawerPanels();
+  }
 
-    CARROS_LOJA.forEach((carro) => {
-      const card = document.createElement("div");
-      card.className = "carro-loja-card";
+  function closeDrawer() {
+    document.getElementById("workshop-drawer")?.classList.add("hidden");
+  }
 
-      const ehAtual = estado.carroAtual?.id === carro.id;
-      const poderCompra = estado.dinheiro + (estado.carroAtual ? (calcularMecanica()?.valorMercado || 0) : 0) >= carro.preco;
-
-      card.innerHTML = `
-        <div>
-          <div class="carro-loja-topo">
-            <h3>${carro.nome}</h3>
-            <span class="carro-loja-ano">${carro.ano}</span>
-          </div>
-          <div class="carro-specs-mini">
-            <span class="spec-tag">Motor ${carro.motor}</span>
-            <span class="spec-tag">${carro.cvBase} cv</span>
-            <span class="spec-tag">${carro.torqueBase.toFixed(1).replace(".", ",")} kgfm</span>
-            <span class="spec-tag">${carro.peso} kg</span>
-            <span class="spec-tag">Tração ${carro.tracao}</span>
-          </div>
-        </div>
-        <div class="carro-loja-rodape">
-          <span class="preco-carro">${moeda(carro.preco)}</span>
-          <button type="button" class="btn ${ehAtual ? "btn-escuro" : "btn-vermelho"}" ${!poderCompra && !ehAtual ? "disabled" : ""}>
-            ${ehAtual ? "Na Garagem" : "Comprar"}
-          </button>
-        </div>
-      `;
-
-      const btn = card.querySelector("button");
-      if (btn && !ehAtual) {
-        btn.addEventListener("click", () => comprarCarro(carro.id));
-      } else if (btn && ehAtual) {
-        btn.addEventListener("click", () => mudarAba("garagem"));
-      }
-
-      grid.appendChild(card);
+  function renderDrawerTabs() {
+    document.querySelectorAll(".drawer-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === runtime.activeDrawerTab);
+    });
+    document.querySelectorAll(".drawer-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `tab-${runtime.activeDrawerTab}`);
     });
   }
 
-  function renderizarGaragem() {
-    const c = estado.carroAtual;
-    const mec = calcularMecanica();
+  function renderDrawerPanels() {
+    const stats = computeCarStats(state.car);
 
-    document.getElementById("sem-carro-garagem")?.classList.toggle("oculto", !!c);
-    document.getElementById("conteudo-garagem")?.classList.toggle("oculto", !c);
+    // Aba 1: Loja
+    const lojaEl = document.getElementById("tab-loja");
+    if (lojaEl) {
+      lojaEl.innerHTML = "";
+      PARTS_CATALOG.forEach((part) => {
+        const ownedInstalled = state.car.installedParts.includes(part.id);
+        const ownedInv = state.inventory.includes(part.id);
+        const compat = isPartCompatible(part, state.car);
+        const canAfford = state.money >= part.price;
 
-    if (!c || !mec) return;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div class="item-top">
+            <span class="item-title">${part.name}</span>
+            <span class="item-price">${formatBRL(part.price)}</span>
+          </div>
+          <div class="item-desc">${part.desc}</div>
+          <div class="item-compat ${compat ? "ok" : ""}">
+            ${compat ? "Compatível: Plataforma AP • Câmbio 5M" : "Incompatível"} • ${part.hpDelta >= 0 ? "+" : ""}${part.hpDelta} cv / ${part.torqueDelta >= 0 ? "+" : ""}${part.torqueDelta.toFixed(1)} kgfm / ${part.weightDelta >= 0 ? "+" : ""}${part.weightDelta} kg
+          </div>
+          <div class="item-actions">
+            <button type="button" class="mini-action-btn" data-act="buy" ${!compat || !canAfford || ownedInstalled ? "disabled" : ""}>
+              ${ownedInstalled ? "Instalado" : ownedInv ? "Comprar +1" : "Comprar"}
+            </button>
+            <button type="button" class="mini-action-btn install" data-act="buy-install" ${!compat || !canAfford || ownedInstalled ? "disabled" : ""}>
+              Comprar e Instalar
+            </button>
+          </div>
+        `;
 
-    document.getElementById("garagem-modelo").textContent = `${c.nome} (${c.ano})`;
-    const tagMotor = document.getElementById("garagem-motor-tag");
-    tagMotor.textContent = mec.pressao > 0 ? `${c.motor} • Turbo ${mec.pressao.toFixed(1).replace(".", ",")} bar` : `${c.motor} • Aspirado`;
-    tagMotor.classList.toggle("alerta", mec.riscoQuebra);
-
-    document.getElementById("tele-cv").textContent = `${mec.cv} cv`;
-    document.getElementById("tele-torque").textContent = `${mec.torque.toFixed(1).replace(".", ",")} kgfm`;
-    document.getElementById("tele-pressao").textContent = `${mec.pressao.toFixed(1).replace(".", ",")} bar`;
-    document.getElementById("tele-sonda").textContent = `${mec.lambda.toFixed(2).replace(".", ",")} λ`;
-    document.getElementById("tele-temp").textContent = sim.motorLigado ? `${86 + Math.round(sim.rpm / 350)} °C` : "32 °C";
-    document.getElementById("tele-saude").textContent = `${c.saude}%`;
-
-    const btnLigar = document.getElementById("btn-ligar-motor");
-    if (btnLigar) {
-      btnLigar.textContent = sim.motorLigado ? "Desligar Motor" : "Ligar Motor";
-      btnLigar.classList.toggle("ativo", sim.motorLigado);
+        card.querySelector('[data-act="buy"]')?.addEventListener("click", () => buyPart(part.id, false));
+        card.querySelector('[data-act="buy-install"]')?.addEventListener("click", () => buyPart(part.id, true));
+        lojaEl.appendChild(card);
+      });
     }
 
-    const paleta = document.getElementById("paleta-cores");
-    if (paleta) {
-      paleta.innerHTML = "";
-      CORES_DISPONIVEIS.forEach((hex) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `cor-bolinha ${c.cor === hex ? "ativa" : ""}`;
-        b.style.backgroundColor = hex;
-        b.addEventListener("click", () => {
-          c.cor = hex;
-          salvarEstado();
-          renderizarGaragem();
+    // Aba 2: Inventário & Instaladas
+    const invEl = document.getElementById("tab-inventario");
+    if (invEl) {
+      invEl.innerHTML = "";
+
+      const installedTitle = document.createElement("div");
+      installedTitle.className = "item-compat ok";
+      installedTitle.textContent = `PEÇAS INSTALADAS NO GOL (${state.car.installedParts.length})`;
+      invEl.appendChild(installedTitle);
+
+      if (state.car.installedParts.length === 0) {
+        const emptyInst = document.createElement("div");
+        emptyInst.className = "item-card";
+        emptyInst.innerHTML = `<span class="item-desc">Nenhuma peça instalada além do conjunto original AP 1.6.</span>`;
+        invEl.appendChild(emptyInst);
+      } else {
+        state.car.installedParts.forEach((partId) => {
+          const part = PARTS_CATALOG.find((p) => p.id === partId);
+          if (!part) return;
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-top">
+              <span class="item-title">${part.name}</span>
+              <span class="item-price">Ativa</span>
+            </div>
+            <div class="item-desc">${part.hpDelta >= 0 ? "+" : ""}${part.hpDelta} cv • ${part.torqueDelta >= 0 ? "+" : ""}${part.torqueDelta.toFixed(1)} kgfm • ${part.weightDelta >= 0 ? "+" : ""}${part.weightDelta} kg</div>
+            <div class="item-actions">
+              <button type="button" class="mini-action-btn remove">Remover para Inventário</button>
+            </div>
+          `;
+          card.querySelector("button")?.addEventListener("click", () => removeInstalledPart(partId));
+          invEl.appendChild(card);
         });
-        paleta.appendChild(b);
-      });
-    }
-  }
-
-  function renderizarOficina() {
-    const c = estado.carroAtual;
-    const mec = calcularMecanica();
-
-    document.getElementById("sem-carro-oficina")?.classList.toggle("oculto", !!c);
-    document.getElementById("conteudo-oficina")?.classList.toggle("oculto", !c);
-
-    if (!c || !mec) return;
-
-    const badgeAcerto = document.getElementById("status-acerto-badge");
-    badgeAcerto.textContent = mec.statusAcerto;
-    badgeAcerto.classList.toggle("alerta", mec.riscoQuebra);
-
-    const selComb = document.getElementById("select-combustivel");
-    if (selComb) selComb.value = c.combustivel;
-
-    const rangePressao = document.getElementById("range-pressao");
-    const labelPressao = document.getElementById("label-pressao-alvo");
-    if (rangePressao && labelPressao) {
-      rangePressao.disabled = !mec.temTurbo;
-      rangePressao.value = mec.temTurbo ? c.pressaoAlvo : 0;
-      labelPressao.textContent = mec.temTurbo
-        ? `${Number(c.pressaoAlvo).toFixed(1).replace(".", ",")} bar`
-        : "Instale o Kit Turbo";
-    }
-
-    const rangeMistura = document.getElementById("range-mistura");
-    const labelMistura = document.getElementById("label-mistura");
-    if (rangeMistura && labelMistura) {
-      rangeMistura.value = c.mistura || 0;
-      const val = Number(c.mistura || 0);
-      labelMistura.textContent = val > 0 ? `+${val}%` : `${val}%`;
-    }
-
-    document.getElementById("contador-pecas").textContent = `${c.pecas.length}/${CATALOGO_PECAS.length} instaladas`;
-
-    const lista = document.getElementById("lista-pecas");
-    lista.innerHTML = "";
-    CATALOGO_PECAS.forEach((peca) => {
-      const instalada = c.pecas.includes(peca.id);
-      const podePagar = estado.dinheiro >= peca.preco;
-
-      const row = document.createElement("div");
-      row.className = "peca-row";
-      row.innerHTML = `
-        <div>
-          <h4>${peca.nome}</h4>
-          <p>${peca.desc}</p>
-          <span class="peca-tag-ganho">${peca.ganho} • ${moeda(peca.preco)}</span>
-        </div>
-        <button type="button" class="btn-peca ${instalada ? "remover" : "instalar"}" ${!instalada && !podePagar ? "disabled" : ""}>
-          ${instalada ? "Remover" : "Instalar"}
-        </button>
-      `;
-      row.querySelector("button").addEventListener("click", () => alternarPeca(peca.id));
-      lista.appendChild(row);
-    });
-  }
-
-  function renderizarPista() {
-    const c = estado.carroAtual;
-    const mec = calcularMecanica();
-
-    document.getElementById("sem-carro-pista")?.classList.toggle("oculto", !!c);
-    document.getElementById("conteudo-pista")?.classList.toggle("oculto", !c);
-
-    if (!c || !mec) return;
-
-    document.getElementById("dyno-pico-cv").textContent = `${sim.picoCvDyno || mec.cv} cv`;
-    document.getElementById("dyno-zero-cem").textContent = `${mec.zeroCem.toFixed(1).replace(".", ",")} s`;
-    document.getElementById("venda-titulo").textContent = `Vender ${c.nome}`;
-    document.getElementById("venda-valor").textContent = moeda(mec.valorMercado);
-  }
-
-  function renderizarTudo() {
-    document.getElementById("hud-dinheiro").textContent = moeda(estado.dinheiro);
-    document.getElementById("status-carro-topo").textContent = estado.carroAtual
-      ? `${estado.carroAtual.nome} (${estado.carroAtual.motor})`
-      : "Sem carro selecionado";
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.aba === estado.aba);
-    });
-
-    document.querySelectorAll(".aba").forEach((sec) => {
-      sec.classList.toggle("ativa", sec.id === `aba-${estado.aba}`);
-    });
-
-    renderizarLoja();
-    renderizarGaragem();
-    renderizarOficina();
-    renderizarPista();
-  }
-
-  // Renderização 2D ilustrada e animada do carro no Canvas
-  function desenharCarro2D(ctx, w, h, dt) {
-    const c = estado.carroAtual;
-    const mec = calcularMecanica();
-
-    // Fundo da oficina / pista
-    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.76);
-    sky.addColorStop(0, "#0e1522");
-    sky.addColorStop(1, "#192436");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h * 0.76);
-
-    // Detalhes da oficina ao fundo (janelas e colunas)
-    ctx.fillStyle = "#111927";
-    for (let x = 50; x < w; x += 210) {
-      ctx.fillRect(x, 38, 130, 86);
-      ctx.strokeStyle = "#29374f";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, 38, 130, 86);
-      ctx.beginPath();
-      ctx.moveTo(x + 65, 38);
-      ctx.lineTo(x + 65, 124);
-      ctx.moveTo(x, 81);
-      ctx.lineTo(x + 130, 81);
-      ctx.stroke();
-    }
-
-    // Bancada lateral
-    ctx.fillStyle = "#1f293b";
-    ctx.fillRect(36, 178, 145, 76);
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(30, 172, 157, 8);
-
-    // Asfalto / Piso da oficina
-    ctx.fillStyle = "#161b24";
-    ctx.fillRect(0, h * 0.76, w, h * 0.24);
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.76);
-    ctx.lineTo(w, h * 0.76);
-    ctx.stroke();
-
-    // Faixas do piso correndo quando acelera
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
-    ctx.lineWidth = 4;
-    const offsetPiso = (sim.rodaAngulo * 28) % 80;
-    for (let x = -80; x < w + 80; x += 80) {
-      ctx.beginPath();
-      ctx.moveTo(x - offsetPiso, h * 0.87);
-      ctx.lineTo(x + 38 - offsetPiso, h * 0.87);
-      ctx.stroke();
-    }
-
-    if (!c || !mec) return;
-
-    // Vibração do motor ligado
-    const vibraY = sim.motorLigado ? Math.sin(performance.now() * (0.03 + sim.rpm * 0.00001)) * (1.1 + sim.rpm / 3200) : 0;
-    const rebaixado = mec.rebaixar || 0;
-    const baseY = 235 + rebaixado + vibraY;
-
-    // Sombra no chão
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.beginPath();
-    ctx.ellipse(425, 266, 235, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Escape esportivo (se instalado)
-    if (c.pecas.includes("escape_inox")) {
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 8;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(215, baseY + 2);
-      ctx.lineTo(165, baseY + 2);
-      ctx.lineTo(156, baseY - 6);
-      ctx.stroke();
-    }
-
-    // Fumaça / Chama no escape
-    if (sim.motorLigado && Math.random() < 0.35) {
-      sim.fumaca.push({
-        x: 158,
-        y: baseY - 4,
-        vx: -1.8 - Math.random() * 2.2,
-        vy: -0.4 - Math.random() * 0.7,
-        r: 4 + Math.random() * 4,
-        alpha: 0.55
-      });
-    }
-
-    for (let i = sim.fumaca.length - 1; i >= 0; i--) {
-      const f = sim.fumaca[i];
-      f.x += f.vx;
-      f.y += f.vy;
-      f.r += 0.25;
-      f.alpha -= 0.018;
-      if (f.alpha <= 0) {
-        sim.fumaca.splice(i, 1);
-        continue;
       }
-      ctx.fillStyle = `rgba(203, 213, 225, ${f.alpha})`;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+
+      const invTitle = document.createElement("div");
+      invTitle.className = "item-compat";
+      invTitle.style.marginTop = "6px";
+      invTitle.textContent = `NO INVENTÁRIO (${state.inventory.length})`;
+      invEl.appendChild(invTitle);
+
+      if (state.inventory.length === 0) {
+        const emptyInv = document.createElement("div");
+        emptyInv.className = "item-card";
+        emptyInv.innerHTML = `<span class="item-desc">Seu inventário está vazio no momento.</span>`;
+        invEl.appendChild(emptyInv);
+      } else {
+        state.inventory.forEach((partId, idx) => {
+          const part = PARTS_CATALOG.find((p) => p.id === partId);
+          if (!part) return;
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-top">
+              <span class="item-title">${part.name}</span>
+              <span class="item-price">Guardada</span>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="mini-action-btn install" data-act="inst">Instalar</button>
+              <button type="button" class="mini-action-btn remove" data-act="sell">Vender (${formatBRL(Math.round(part.price * 0.7))})</button>
+            </div>
+          `;
+          card.querySelector('[data-act="inst"]')?.addEventListener("click", () => installFromInventory(idx));
+          card.querySelector('[data-act="sell"]')?.addEventListener("click", () => sellInventoryItem(idx));
+          invEl.appendChild(card);
+        });
+      }
     }
 
-    if (sim.chamaEscape > 0.05) {
-      ctx.fillStyle = `rgba(251, 146, 60, ${sim.chamaEscape})`;
-      ctx.beginPath();
-      ctx.ellipse(144, baseY - 6, 18 * sim.chamaEscape, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      sim.chamaEscape *= 0.88;
+    // Aba 3: Ficha e Save
+    const fichaEl = document.getElementById("tab-ficha");
+    if (fichaEl) {
+      fichaEl.innerHTML = `
+        <div class="spec-box">
+          <div class="spec-row"><span>Veículo</span><strong>${state.car.name}</strong></div>
+          <div class="spec-row"><span>Motor</span><strong>${state.car.engineName} (${state.car.platform})</strong></div>
+          <div class="spec-row"><span>Câmbio / Tração</span><strong>${state.car.gearbox} / ${state.car.drivetrain}</strong></div>
+          <div class="spec-row"><span>Potência</span><strong>${stats.hp} cv</strong></div>
+          <div class="spec-row"><span>Torque</span><strong>${stats.torque.toFixed(1)} kgfm</strong></div>
+          <div class="spec-row"><span>Peso Estimado</span><strong>${stats.weight} kg</strong></div>
+          <div class="spec-row"><span>Relação Peso/Potência</span><strong>${stats.powerToWeight} cv/kg</strong></div>
+          <div class="spec-row"><span>Último Save</span><strong>${state.lastSavedAt || "Automático"}</strong></div>
+        </div>
+        <button type="button" class="btn-primary" id="btn-drawer-save">Salvar Agora</button>
+        <button type="button" class="btn-secondary" id="btn-drawer-reset">Resetar Jogo (R$ 15.000)</button>
+      `;
+
+      fichaEl.querySelector("#btn-drawer-save")?.addEventListener("click", () => {
+        saveState(true);
+        renderDrawerPanels();
+      });
+      fichaEl.querySelector("#btn-drawer-reset")?.addEventListener("click", () => {
+        resetGame();
+      });
     }
 
-    // Carroceria lateral (adaptada por silhueta do modelo)
-    ctx.fillStyle = c.cor;
-    ctx.strokeStyle = "#090d16";
-    ctx.lineWidth = 3.5;
+    const fb = document.getElementById("drawer-feedback");
+    if (fb) fb.textContent = runtime.feedbackText;
+  }
 
-    ctx.beginPath();
-    if (c.estilo === "sedan_antigo" || c.estilo === "sedan_grande") {
-      // Silhueta 3 volumes (Chevette / Opala)
-      const extraL = c.estilo === "sedan_grande" ? 24 : 0;
-      ctx.moveTo(175 - extraL, baseY - 35);
-      ctx.lineTo(182 - extraL, baseY - 72);
-      ctx.lineTo(285, baseY - 75);
-      ctx.lineTo(335, baseY - 134);
-      ctx.lineTo(510, baseY - 134);
-      ctx.lineTo(568, baseY - 76);
-      ctx.lineTo(665 + extraL, baseY - 66);
-      ctx.lineTo(672 + extraL, baseY - 28);
-      ctx.lineTo(656 + extraL, baseY);
-      ctx.lineTo(184 - extraL, baseY);
-    } else if (c.estilo === "hatch_jdm" || c.estilo === "hatch_redondo") {
-      // Silhueta Hatch esportivo arredondado (Civic / Corsa)
-      ctx.moveTo(192, baseY - 32);
-      ctx.quadraticCurveTo(196, baseY - 82, 240, baseY - 122);
-      ctx.lineTo(475, baseY - 128);
-      ctx.quadraticCurveTo(535, baseY - 118, 575, baseY - 75);
-      ctx.quadraticCurveTo(655, baseY - 66, 672, baseY - 34);
-      ctx.lineTo(660, baseY);
-      ctx.lineTo(200, baseY);
-    } else {
-      // Silhueta Hatch Quadrado / Compacto (Gol Quadrado / Uno)
-      ctx.moveTo(195, baseY - 32);
-      ctx.lineTo(205, baseY - 76);
-      ctx.lineTo(235, baseY - 134);
-      ctx.lineTo(515, baseY - 134);
-      ctx.lineTo(575, baseY - 76);
-      ctx.lineTo(668, baseY - 66);
-      ctx.lineTo(672, baseY - 30);
-      ctx.lineTo(656, baseY);
-      ctx.lineTo(200, baseY);
+  function renderUI() {
+    const stats = computeCarStats(state.car);
+
+    document.getElementById("hud-top")?.classList.toggle("hud-hidden", !state.started);
+    document.getElementById("garage-dock")?.classList.toggle("hud-hidden", !state.started);
+    document.getElementById("start-overlay")?.classList.toggle("hidden", state.started);
+
+    const nameEl = document.getElementById("hud-car-name");
+    const specEl = document.getElementById("hud-car-spec");
+    const moneyEl = document.getElementById("hud-money");
+
+    if (nameEl) nameEl.textContent = state.car.name;
+    if (specEl) specEl.textContent = `${state.car.engineName} • ${stats.hp} cv • ${stats.torque.toFixed(1)} kgfm • ${stats.weight} kg`;
+    if (moneyEl) moneyEl.textContent = formatBRL(state.money);
+
+    const engBtn = document.getElementById("btn-toggle-engine");
+    if (engBtn) {
+      engBtn.textContent = runtime.engineOn ? "Desligar" : "Ligar Motor";
+      engBtn.classList.toggle("active-state", runtime.engineOn);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
 
-    // Vidros laterais
-    ctx.fillStyle = "#0f172a";
-    ctx.strokeStyle = "#64748b";
+    if (!document.getElementById("workshop-drawer")?.classList.contains("hidden")) {
+      renderDrawerTabs();
+      renderDrawerPanels();
+    }
+  }
+
+  // Cenário lateral da garagem + VW Gol Quadrado em Canvas 2D
+  function drawGarageScene(ctx, w, h, stats, now) {
+    // Fundo da garagem
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+    wallGrad.addColorStop(0, "#141b26");
+    wallGrad.addColorStop(1, "#0d121a");
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, w, h * 0.75);
+
+    // Faixa de parede da oficina
+    ctx.fillStyle = "#192230";
+    ctx.fillRect(0, h * 0.44, w, h * 0.31);
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(260, baseY - 80);
-    ctx.lineTo(295, baseY - 125);
-    ctx.lineTo(405, baseY - 125);
-    ctx.lineTo(405, baseY - 80);
+    ctx.moveTo(0, h * 0.44);
+    ctx.lineTo(w, h * 0.44);
+    ctx.stroke();
+
+    // Prateleira e bancada de oficina à esquerda
+    ctx.fillStyle = "#222d3f";
+    ctx.fillRect(46, 155, 175, 10);
+    ctx.fillRect(42, 290, 210, 115);
+    ctx.fillStyle = "#34435c";
+    ctx.fillRect(36, 282, 222, 10);
+
+    // Piso da garagem
+    const floorGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
+    floorGrad.addColorStop(0, "#1d2430");
+    floorGrad.addColorStop(1, "#11151d");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, h * 0.75, w, h * 0.25);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.75);
+    ctx.lineTo(w, h * 0.75);
+    ctx.stroke();
+
+    // Faixa de guia no piso
+    ctx.strokeStyle = "rgba(244, 162, 97, 0.28)";
+    ctx.setLineDash([24, 16]);
+    ctx.beginPath();
+    ctx.moveTo(120, h * 0.87);
+    ctx.lineTo(w - 120, h * 0.87);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Vibração do motor
+    const vibY = runtime.engineOn
+      ? Math.sin(now * (0.04 + runtime.rpm * 0.000015)) * (1.2 + runtime.rpm / 2800)
+      : 0;
+    const dropPx = stats.lowered ? 12 : 0;
+    const groundY = h * 0.75;
+    const wheelRadius = stats.sportWheels ? 46 : 43;
+    const wheelY = groundY - wheelRadius;
+    const bodyBaseY = wheelY + dropPx + vibY;
+
+    // Sombra embaixo do Gol
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(500, groundY + 4, 245, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fumaça do escapamento
+    for (let i = runtime.smokeParticles.length - 1; i >= 0; i--) {
+      const p = runtime.smokeParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += 0.35;
+      p.alpha -= 0.015;
+      if (p.alpha <= 0) {
+        runtime.smokeParticles.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(210, 220, 232, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ponteira do escapamento (traseira esquerda)
+    ctx.strokeStyle = stats.sportExhaust ? "#e2e8f0" : "#64748b";
+    ctx.lineWidth = stats.sportExhaust ? 9 : 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(278, bodyBaseY - 14);
+    ctx.lineTo(246, bodyBaseY - 12);
+    ctx.stroke();
+
+    // Carroceria do VW Gol Quadrado (vista lateral)
+    ctx.fillStyle = state.car.bodyColor;
+    ctx.strokeStyle = "#0b0e14";
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(276, bodyBaseY - 18);
+    ctx.lineTo(284, bodyBaseY - 82);
+    ctx.lineTo(318, bodyBaseY - 148);
+    ctx.lineTo(568, bodyBaseY - 148);
+    ctx.lineTo(626, bodyBaseY - 84);
+    ctx.lineTo(714, bodyBaseY - 72);
+    ctx.lineTo(718, bodyBaseY - 22);
+    ctx.lineTo(702, bodyBaseY - 12);
+    ctx.lineTo(286, bodyBaseY - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Janelas laterais características do Gol quadrado
+    ctx.fillStyle = "#101a28";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(334, bodyBaseY - 88);
+    ctx.lineTo(354, bodyBaseY - 138);
+    ctx.lineTo(465, bodyBaseY - 138);
+    ctx.lineTo(465, bodyBaseY - 88);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(418, baseY - 80);
-    ctx.lineTo(418, baseY - 125);
-    ctx.lineTo(502, baseY - 125);
-    ctx.lineTo(552, baseY - 80);
+    ctx.moveTo(478, bodyBaseY - 88);
+    ctx.lineTo(478, bodyBaseY - 138);
+    ctx.lineTo(558, bodyBaseY - 138);
+    ctx.lineTo(605, bodyBaseY - 88);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Friso lateral e maçanetas
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(198, baseY - 34, 462, 7);
+    // Coluna central e friso lateral
+    ctx.fillStyle = "#111620";
+    ctx.fillRect(280, bodyBaseY - 42, 434, 8);
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(378, baseY - 66, 20, 5);
+    ctx.fillRect(435, bodyBaseY - 74, 22, 5);
 
-    // Farol e lanterna
-    ctx.fillStyle = "#fef08a";
-    ctx.fillRect(650, baseY - 58, 20, 14);
+    // Farol dianteiro e lanterna traseira
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(694, bodyBaseY - 64, 18, 16);
     ctx.fillStyle = "#ef4444";
-    ctx.fillRect(194, baseY - 60, 13, 18);
+    ctx.fillRect(278, bodyBaseY - 66, 12, 20);
 
     // Para-choques
     ctx.fillStyle = "#1e293b";
-    ctx.fillRect(664, baseY - 26, 16, 20);
-    ctx.fillRect(182, baseY - 26, 16, 20);
+    ctx.fillRect(712, bodyBaseY - 30, 14, 18);
+    ctx.fillRect(266, bodyBaseY - 30, 14, 18);
 
-    // Intercooler frontal (se instalado)
-    if (mec.temTurbo) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(672, baseY - 44, 13, 28);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(672, baseY - 44, 13, 28);
-    }
-
-    // Rodas dianteira e traseira girando
-    const rodasX = [292, 578];
-    const rodaY = 235;
-    rodasX.forEach((rx) => {
-      // Caixa de roda
-      ctx.fillStyle = "#080b10";
+    // Rodas girando
+    const wheelPositionsX = [362, 628];
+    wheelPositionsX.forEach((wx) => {
+      ctx.fillStyle = "#07090d";
       ctx.beginPath();
-      ctx.arc(rx, rodaY, 44, Math.PI, 0);
+      ctx.arc(wx, wheelY, wheelRadius + 7, Math.PI, 0);
       ctx.fill();
 
-      // Pneu
-      ctx.fillStyle = "#181f2c";
+      ctx.fillStyle = "#151b24";
       ctx.beginPath();
-      ctx.arc(rx, rodaY, 38, 0, Math.PI * 2);
+      ctx.arc(wx, wheelY, wheelRadius, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#090d16";
+      ctx.strokeStyle = "#07090d";
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Aro girando
       ctx.save();
-      ctx.translate(rx, rodaY);
-      ctx.rotate(sim.rodaAngulo);
+      ctx.translate(wx, wheelY);
+      ctx.rotate(runtime.wheelAngle);
 
-      ctx.fillStyle = mec.rodaEsportiva ? "#f8fafc" : "#94a3b8";
+      ctx.fillStyle = stats.sportWheels ? "#e2e8f0" : "#94a3b8";
       ctx.beginPath();
-      ctx.arc(0, 0, 23, 0, Math.PI * 2);
+      ctx.arc(0, 0, wheelRadius * 0.62, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = mec.rodaEsportiva ? "#ef4444" : "#334155";
+      ctx.strokeStyle = stats.sportWheels ? "#334155" : "#475569";
       ctx.lineWidth = 3.5;
-      for (let a = 0; a < Math.PI; a += Math.PI / 3) {
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 4;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * -20, Math.sin(a) * -20);
-        ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20);
+        ctx.moveTo(Math.cos(ang) * -wheelRadius * 0.52, Math.sin(ang) * -wheelRadius * 0.52);
+        ctx.lineTo(Math.cos(ang) * wheelRadius * 0.52, Math.sin(ang) * wheelRadius * 0.52);
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "#0f172a";
       ctx.beginPath();
       ctx.arc(0, 0, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
+
+    // Indicador compacto de RPM no canto do Canvas
+    ctx.fillStyle = "rgba(10, 14, 21, 0.75)";
+    ctx.fillRect(w - 196, 16, 180, 34);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(w - 196, 16, 180, 34);
+
+    ctx.fillStyle = runtime.engineOn ? "#2ec4b6" : "#9aa7b8";
+    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(
+      runtime.engineOn ? `MOTOR AP • ${Math.round(runtime.rpm)} RPM` : "MOTOR DESLIGADO",
+      w - 184,
+      38
+    );
   }
 
-  function loopAnimacao(agora) {
-    const dt = Math.min(0.05, (agora - sim.ultimoTempo) / 1000);
-    sim.ultimoTempo = agora;
+  function stepSimulation(now) {
+    const dt = Math.min(0.05, (now - runtime.lastFrame) / 1000);
+    runtime.lastFrame = now;
 
-    if (sim.motorLigado) {
-      const marchaLenta = estado.carroAtual?.pecas.includes("comando_bravo")
-        ? 1050 + Math.sin(agora * 0.025) * 140
-        : 920;
+    const hasCam = state.car.installedParts.includes("comando_276");
+    const idleRpm = hasCam ? 1080 + Math.sin(now * 0.024) * 150 : 900;
 
-      if (sim.rpmAlvo > marchaLenta) {
-        sim.rpm += (sim.rpmAlvo - sim.rpm) * 0.14;
-        if (sim.rpm >= 7100) {
-          sim.chamaEscape = 0.9;
-          sim.rpmAlvo = marchaLenta;
-          sim.puxandoDyno = false;
-        }
+    if (runtime.engineOn) {
+      if (runtime.revTimer > 0) {
+        runtime.revTimer -= dt;
+        runtime.targetRpm = 6800;
       } else {
-        sim.rpm += (marchaLenta - sim.rpm) * 0.12;
+        runtime.targetRpm = idleRpm;
       }
+      runtime.rpm += (runtime.targetRpm - runtime.rpm) * Math.min(1, dt * 8.5);
+      runtime.wheelAngle += dt * (runtime.rpm / 1400);
 
-      if (sim.puxandoDyno) {
-        sim.rodaAngulo += dt * (sim.rpm / 220);
-        sim.velocidade = Math.min(245, Math.round((sim.rpm - 900) * 0.032));
-        sim.marcha = Math.min(5, Math.max(1, Math.ceil(sim.velocidade / 45)));
-      } else {
-        sim.velocidade = Math.max(0, Math.round(sim.velocidade * 0.92));
-        sim.marcha = 1;
+      if (Math.random() < (runtime.rpm > 3500 ? 0.55 : 0.16)) {
+        runtime.smokeParticles.push({
+          x: 244,
+          y: 355,
+          vx: -1.4 - Math.random() * 1.8,
+          vy: -0.35 - Math.random() * 0.55,
+          r: 4 + Math.random() * 3.5,
+          alpha: 0.45
+        });
       }
     } else {
-      sim.rpm = 0;
-      sim.velocidade = 0;
-      sim.marcha = 1;
+      runtime.rpm += (0 - runtime.rpm) * Math.min(1, dt * 10);
+      if (runtime.rpm < 20) runtime.rpm = 0;
     }
 
-    const rpmFill = document.getElementById("dyno-rpm-fill");
-    const rpmTxt = document.getElementById("dyno-rpm-texto");
-    const kmhTxt = document.getElementById("dyno-kmh");
-    if (rpmFill && rpmTxt && kmhTxt) {
-      const pct = Math.min(100, Math.max(6, (sim.rpm / 7500) * 100));
-      rpmFill.style.width = `${pct}%`;
-      rpmTxt.textContent = `${Math.round(sim.rpm)} RPM • ${sim.marcha}ª Marcha`;
-      kmhTxt.textContent = `${sim.velocidade} km/h`;
-    }
-
-    const canvas = document.getElementById("canvas-carro");
+    const canvas = document.getElementById("game-canvas");
     if (canvas) {
       const ctx = canvas.getContext("2d");
-      if (ctx) desenharCarro2D(ctx, canvas.width, canvas.height, dt);
+      if (ctx) {
+        const stats = computeCarStats(state.car);
+        drawGarageScene(ctx, canvas.width, canvas.height, stats, now);
+      }
     }
 
-    requestAnimationFrame(loopAnimacao);
+    requestAnimationFrame(stepSimulation);
   }
 
-  function inicializarEventos() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+  function resetGame() {
+    state = createDefaultState();
+    state.started = true;
+    runtime.engineOn = false;
+    runtime.rpm = 0;
+    setFeedback("Jogo reiniciado com R$ 15.000 e VW Gol CL 1988 original.");
+    saveState(false);
+    renderUI();
+  }
+
+  function bindEvents() {
+    document.getElementById("btn-start-game")?.addEventListener("click", () => {
+      state.started = true;
+      runtime.engineOn = true;
+      runtime.rpm = 1100;
+      playEnginePulse(1200);
+      saveState(false);
+      renderUI();
+    });
+
+    document.getElementById("btn-reset-save")?.addEventListener("click", () => {
+      resetGame();
+    });
+
+    document.getElementById("btn-hud-save")?.addEventListener("click", () => {
+      saveState(true);
+    });
+
+    document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
+      openDrawer("loja");
+    });
+
+    document.getElementById("btn-open-workshop")?.addEventListener("click", () => {
+      openDrawer("loja");
+    });
+
+    document.getElementById("btn-open-status")?.addEventListener("click", () => {
+      openDrawer("ficha");
+    });
+
+    document.getElementById("btn-close-drawer")?.addEventListener("click", () => {
+      closeDrawer();
+    });
+
+    document.querySelectorAll(".drawer-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (btn.dataset.aba) mudarAba(btn.dataset.aba);
+        if (btn.dataset.tab) openDrawer(btn.dataset.tab);
       });
     });
 
-    document.getElementById("btn-ir-loja")?.addEventListener("click", () => mudarAba("loja"));
-    document.getElementById("btn-garagem-oficina")?.addEventListener("click", () => mudarAba("oficina"));
-    document.getElementById("btn-garagem-pista")?.addEventListener("click", () => mudarAba("pista"));
-
-    document.getElementById("btn-ligar-motor")?.addEventListener("click", () => {
-      if (!estado.carroAtual) return;
-      sim.motorLigado = !sim.motorLigado;
-      if (sim.motorLigado) {
-        sim.rpm = 1200;
-        sim.rpmAlvo = 950;
-        tocarRonco(1400, 0);
+    document.getElementById("btn-toggle-engine")?.addEventListener("click", () => {
+      runtime.engineOn = !runtime.engineOn;
+      if (runtime.engineOn) {
+        runtime.rpm = 1150;
+        playEnginePulse(1300);
+      } else {
+        runtime.revTimer = 0;
       }
-      renderizarGaragem();
+      renderUI();
     });
 
-    document.getElementById("btn-acelerar-parado")?.addEventListener("click", () => {
-      const mec = calcularMecanica();
-      if (!estado.carroAtual || !mec) return;
-      sim.motorLigado = true;
-      sim.rpmAlvo = 7200;
-      sim.chamaEscape = 1.0;
-      tocarRonco(6900, mec.pressao);
+    document.getElementById("btn-rev-engine")?.addEventListener("click", () => {
+      runtime.engineOn = true;
+      runtime.revTimer = 0.85;
+      playEnginePulse(6600);
+      renderUI();
     });
 
-    document.getElementById("select-combustivel")?.addEventListener("change", (e) => {
-      if (!estado.carroAtual) return;
-      estado.carroAtual.combustivel = e.target.value;
-      salvarEstado();
-      renderizarTudo();
-    });
+    // Toque direto no carro ou bancada dentro do Canvas
+    document.getElementById("game-canvas")?.addEventListener("click", (ev) => {
+      if (!state.started) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const scaleX = ev.currentTarget.width / rect.width;
+      const scaleY = ev.currentTarget.height / rect.height;
+      const x = (ev.clientX - rect.left) * scaleX;
+      const y = (ev.clientY - rect.top) * scaleY;
 
-    document.getElementById("range-pressao")?.addEventListener("input", (e) => {
-      if (!estado.carroAtual) return;
-      estado.carroAtual.pressaoAlvo = Number(e.target.value);
-      salvarEstado();
-      renderizarTudo();
-    });
+      // Bancada esquerda abre a oficina
+      if (x >= 35 && x <= 260 && y >= 275 && y <= 415) {
+        openDrawer("loja");
+        return;
+      }
 
-    document.getElementById("range-mistura")?.addEventListener("input", (e) => {
-      if (!estado.carroAtual) return;
-      estado.carroAtual.mistura = Number(e.target.value);
-      salvarEstado();
-      renderizarTudo();
-    });
-
-    document.getElementById("btn-revisar-motor")?.addEventListener("click", revisarMotor);
-    document.getElementById("btn-puxada-dyno")?.addEventListener("click", () => executarTeste("dyno"));
-    document.getElementById("btn-arrancada")?.addEventListener("click", () => executarTeste("arrancada"));
-    document.getElementById("btn-vender-atual")?.addEventListener("click", venderCarroAtual);
-
-    document.getElementById("btn-reset-geral")?.addEventListener("click", () => {
-      estado = estadoPadrao();
-      sim.motorLigado = false;
-      sim.rpm = 0;
-      try {
-        localStorage.removeItem(SAVE_KEY);
-      } catch (_) {}
-      renderizarTudo();
-      toast("Jogo resetado! Você voltou aos Classificados com R$ 32.000.");
+      // Toque no Gol acelera o motor
+      if (x >= 270 && x <= 725 && y >= 240 && y <= 440) {
+        runtime.engineOn = true;
+        runtime.revTimer = 0.7;
+        playEnginePulse(6200);
+        renderUI();
+      }
     });
   }
 
-  function start() {
-    inicializarEventos();
-    renderizarTudo();
-    requestAnimationFrame(loopAnimacao);
+  function init() {
+    bindEvents();
+    renderUI();
+    requestAnimationFrame(stepSimulation);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    start();
+    init();
   }
 })();
