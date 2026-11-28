@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>AP Garage 2D — V1</title>
-  <link rel="stylesheet" href="style.css?v=100" />
+  <title>AP Garage 2D — Arrancada &amp; Preparação</title>
+  <link rel="stylesheet" href="style.css?v=200" />
 </head>
 <body>
   <div id="game-shell">
     <!-- HUD Superior Compacto -->
     <header id="hud-top" class="hud-hidden">
       <div class="hud-left">
-        <span class="hud-car-name" id="hud-car-name">VW Gol CL 1988</span>
-        <span class="hud-car-spec" id="hud-car-spec">AP 1.6 • 83 cv • 910 kg</span>
+        <span class="hud-car-name" id="hud-car-name">VW Gol CL 1.8</span>
+        <span class="hud-car-spec" id="hud-car-spec">AP 1.8 • 92 cv • 920 kg</span>
       </div>
       <div class="hud-right">
-        <div class="hud-money" id="hud-money">R$ 15.000</div>
+        <div class="hud-money" id="hud-money">R$ 22.000</div>
+        <button type="button" class="hud-btn" id="btn-hud-audio" title="Áudio">Som: ON</button>
         <button type="button" class="hud-btn" id="btn-hud-save" title="Salvar">Save</button>
         <button type="button" class="hud-btn hud-btn-accent" id="btn-hud-menu">Oficina</button>
       </div>
@@ -30,47 +31,59 @@
       <!-- Menu Inicial Sobreposto à Cena -->
       <div id="start-overlay" class="overlay-screen">
         <div class="start-card">
-          <span class="tag-pill">V1 • GARAGEM LATERAL 2D</span>
+          <span class="tag-pill">V2 • GARAGEM, CARROS &amp; ARRANCADA</span>
           <h1>AP GARAGE 2D</h1>
           <p class="start-sub">
-            Entre na garagem, prepare seu Volkswagen Gol quadrado com motor AP, gerencie seu dinheiro e seu inventário de peças.
+            Compre carros clássicos e esportivos, prepare na oficina, ouça o motor e acelere na pista de arrancada.
           </p>
           <div class="start-actions">
             <button type="button" class="btn-primary" id="btn-start-game">Entrar na Garagem</button>
             <button type="button" class="btn-secondary" id="btn-reset-save">Novo Save / Resetar</button>
           </div>
-          <div class="start-hint">Toque no carro, na bancada ou no botão <strong>Oficina</strong> para interagir.</div>
+          <div class="start-hint">Alterna entre <strong>Garagem</strong>, <strong>Estrada</strong> e <strong>Arrancada</strong> direto na cena.</div>
         </div>
       </div>
 
-      <!-- Barra de Ações Rápidas na Garagem -->
+      <!-- Barra de Ações Rápidas Inferior -->
       <div id="garage-dock" class="dock-bar hud-hidden">
         <button type="button" class="dock-btn" id="btn-toggle-engine">Ligar Motor</button>
         <button type="button" class="dock-btn" id="btn-rev-engine">Acelerar</button>
-        <button type="button" class="dock-btn dock-btn-primary" id="btn-open-workshop">Oficina &amp; Peças</button>
-        <button type="button" class="dock-btn" id="btn-open-status">Ficha / Save</button>
+        <button type="button" class="dock-btn" id="btn-cycle-scene">Cenário: Garagem</button>
+        <button type="button" class="dock-btn dock-btn-primary" id="btn-open-workshop">Oficina / Carros</button>
       </div>
 
-      <!-- Gaveta Compacta da Oficina / Inventário / Ficha -->
+      <!-- Painel Controles de Arrancada (aparece no modo Arrancada) -->
+      <div id="drag-hud" class="drag-bar hud-hidden">
+        <div class="drag-status" id="drag-status">Pronto para largar (201m)</div>
+        <div class="drag-buttons">
+          <button type="button" class="drag-btn drag-go" id="btn-drag-start">Largada / Acelerar</button>
+          <button type="button" class="drag-btn" id="btn-drag-shift">Trocar Marcha</button>
+          <button type="button" class="drag-btn drag-exit" id="btn-drag-exit">Voltar Garagem</button>
+        </div>
+      </div>
+
+      <!-- Gaveta Compacta da Oficina / Carros / Inventário / Ficha -->
       <aside id="workshop-drawer" class="drawer hidden">
         <div class="drawer-header">
           <div class="drawer-tabs">
-            <button type="button" class="drawer-tab active" data-tab="loja">Comprar Peças</button>
-            <button type="button" class="drawer-tab" data-tab="inventario">Inventário &amp; Carro</button>
-            <button type="button" class="drawer-tab" data-tab="ficha">Carro &amp; Save</button>
+            <button type="button" class="drawer-tab active" data-tab="loja">Peças</button>
+            <button type="button" class="drawer-tab" data-tab="carros">Carros</button>
+            <button type="button" class="drawer-tab" data-tab="inventario">Inventário</button>
+            <button type="button" class="drawer-tab" data-tab="ficha">Ficha</button>
           </div>
           <button type="button" class="drawer-close" id="btn-close-drawer" aria-label="Fechar">✕</button>
         </div>
 
-        <div class="drawer-feedback" id="drawer-feedback">Selecione uma peça para ver compatibilidade e efeitos.</div>
+        <div class="drawer-feedback" id="drawer-feedback">Escolha peças, troque de carro ou abra a pista de arrancada.</div>
 
         <div id="tab-loja" class="drawer-panel active"></div>
+        <div id="tab-carros" class="drawer-panel"></div>
         <div id="tab-inventario" class="drawer-panel"></div>
         <div id="tab-ficha" class="drawer-panel"></div>
       </aside>
     </main>
   </div>
 
-  <script src="script.js?v=100"></script>
+  <script src="script.js?v=200"></script>
 </body>
 </html>
