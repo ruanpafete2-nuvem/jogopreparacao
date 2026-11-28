@@ -1,21 +1,45 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "br_garage_2d_etapa1_save";
+  const SAVE_KEY = "br_garage_2d_v4_save";
 
-  // Mapa lateral da cidade em metros (0m a 2400m) com estabelecimentos visitáveis
-  const CITY_SPOTS = [
-    { id: "garagem", label: "Garagem do Jogador", xMeters: 120, tab: "ficha", color: "#2ec4b6" },
-    { id: "oficina", label: "Oficina & Preparação", xMeters: 520, tab: "pecas", color: "#e63946" },
-    { id: "concessionaria", label: "Concessionária Usados", xMeters: 980, tab: "concessionaria", color: "#f4a261" },
-    { id: "arrancada", label: "Pista de Arrancada (201m)", xMeters: 1560, tab: null, color: "#38bdf8" }
+  // Locais com viagem direta ao abrir o Mapa
+  const MAP_LOCATIONS = [
+    {
+      id: "garagem",
+      name: "Minha Garagem",
+      subtitle: "Ver carro, ligar motor e testar giro",
+      mode: "garagem",
+      tab: null
+    },
+    {
+      id: "oficina",
+      name: "Oficina & Preparação",
+      subtitle: "Comprar e instalar peças de motor e suspensão",
+      mode: "garagem",
+      tab: "pecas"
+    },
+    {
+      id: "concessionaria",
+      name: "Loja de Usados",
+      subtitle: "Trocar ou comprar carros clássicos e esportivos",
+      mode: "garagem",
+      tab: "carros"
+    },
+    {
+      id: "arrancada",
+      name: "Pista de Arrancada (201m)",
+      subtitle: "Largada, troca de marcha e prêmio em dinheiro",
+      mode: "arrancada",
+      tab: null
+    }
   ];
 
   const CARS = [
     {
       id: "gol_quadrado_88",
       name: "VW Gol CL 1988",
-      style: "quadrado",
+      bodyType: "quadrado",
       engine: "AP 1.8",
       cyl: 4,
       hp: 92,
@@ -23,12 +47,12 @@
       weight: 920,
       drivetrain: "FWD",
       price: 16000,
-      color: "#b8292f"
+      color: "#b9282e"
     },
     {
       id: "chevette_86",
       name: "Chevette SL 1986",
-      style: "seda",
+      bodyType: "seda",
       engine: "OHC 1.6",
       cyl: 4,
       hp: 75,
@@ -41,7 +65,7 @@
     {
       id: "uno_94",
       name: "Fiat Uno Mille 1994",
-      style: "quadrado",
+      bodyType: "quadrado",
       engine: "Fire 1.0",
       cyl: 4,
       hp: 58,
@@ -54,7 +78,7 @@
     {
       id: "corsa_98",
       name: "Corsa Wind 1.6 1998",
-      style: "hatch",
+      bodyType: "hatch",
       engine: "Família I 1.6",
       cyl: 4,
       hp: 92,
@@ -67,7 +91,7 @@
     {
       id: "civic_vti_95",
       name: "Civic VTi 1995",
-      style: "hatch",
+      bodyType: "hatch",
       engine: "B16A2 VTEC",
       cyl: 4,
       hp: 160,
@@ -80,7 +104,7 @@
     {
       id: "opala_84",
       name: "Opala Comodoro 4.1 1984",
-      style: "seda",
+      bodyType: "seda",
       engine: "250-S 6 Cil",
       cyl: 6,
       hp: 148,
@@ -93,22 +117,23 @@
   ];
 
   const PARTS = [
-    { id: "filtro", name: "Filtro Esportivo Cônico", price: 650, hp: 4, torque: 0.5, weight: -1.5, tag: "filtro", desc: "Melhora a respiração do motor em giros altos." },
-    { id: "escape", name: "Coletor & Escape Esportivo", price: 1850, hp: 9, torque: 1.5, weight: -6, tag: "escape", desc: "Reduz restrição de gases e deixa o som mais encorpado." },
-    { id: "comando", name: "Comando de Válvulas 276°", price: 3100, hp: 16, torque: 2.0, weight: 0.5, tag: "comando", desc: "Aumenta fôlego em alta rotação e altera a lenta." },
-    { id: "turbo", name: "Kit Turbo .50 + Intercooler", price: 6400, hp: 54, torque: 8.8, weight: 14, tag: "turbo", desc: "Pressurização com assobio de turbina e ganho forte de torque." },
-    { id: "rosca", name: "Suspensão de Rosca", price: 2200, hp: 0, torque: 0, weight: -3, tag: "rosca", desc: "Baixa a altura do veículo e firma o comportamento." },
-    { id: "rodas", name: "Rodas Aro 15\" Esportivas", price: 3200, hp: 2, torque: 0.4, weight: -7, tag: "rodas", desc: "Rodas mais leves com visual esportivo." }
+    { id: "filtro", name: "Filtro Esportivo Cônico", price: 650, hp: 4, torque: 0.5, weight: -1.5, tag: "filtro", desc: "Melhora fluxo de ar em giros altos." },
+    { id: "escape", name: "Coletor & Escape Esportivo", price: 1850, hp: 9, torque: 1.5, weight: -6, tag: "escape", desc: "Som mais encorpado e ponteira esportiva." },
+    { id: "comando", name: "Comando de Válvulas 276°", price: 3100, hp: 16, torque: 2.0, weight: 0.5, tag: "comando", desc: "Mais fôlego em giro alto e lenta mais nervosa." },
+    { id: "turbo", name: "Kit Turbo .50 + Intercooler", price: 6400, hp: 54, torque: 8.8, weight: 14, tag: "turbo", desc: "Pressurização com assobio de turbina e intercooler." },
+    { id: "rosca", name: "Suspensão de Rosca", price: 2200, hp: 0, torque: 0, weight: -3, tag: "rosca", desc: "Rebaixa a altura do carro na garagem e pista." },
+    { id: "rodas", name: "Rodas Aro 15\" Esportivas", price: 3200, hp: 2, torque: 0.4, weight: -7, tag: "rodas", desc: "Rodas mais leves e detalhadas." }
   ];
 
   function createInitialState() {
     const startCar = CARS[0];
     return {
-      version: 1,
+      version: 4,
       started: false,
       audio: true,
       money: 25000,
-      worldMeters: 120,
+      currentSpot: "garagem",
+      mode: "garagem", // "garagem" | "arrancada"
       inventory: [],
       car: {
         ...startCar,
@@ -121,27 +146,30 @@
   let state = loadState();
 
   const sim = {
-    speedMps: 0, // positivo = frente, negativo = ré
-    gear: 1, // -1 = Ré, 1..5 = Marchas
-    rpm: 950,
+    engineOn: false,
+    rpm: 0,
+    targetRpm: 0,
+    revTimer: 0,
     wheelAngle: 0,
-    pitch: 0, // inclinação visual da suspensão (-1 freio, +1 aceleração)
+    trackScroll: 0,
     smoke: [],
+    flame: 0,
     lastTime: performance.now(),
-    soundTimer: 0,
+    soundCooldown: 0,
     audioCtx: null,
     activeTab: "pecas",
-    msg: "Use Acelerar / Freio / Marchas para dirigir pela cidade e encoste nos locais.",
-    input: {
-      gas: false,
-      brake: false
-    },
-    dragRun: {
-      active: false,
+    msg: "Abra o Mapa para ir direto para Oficina, Loja de Usados ou Pista de Arrancada.",
+    drag: {
+      running: false,
+      holdingGas: false,
       meters: 0,
       target: 201,
-      time: 0,
-      bestTime: null
+      speedKmh: 0,
+      gear: 1,
+      elapsed: 0,
+      rivalMeters: 0,
+      rivalSpeedKmh: 0,
+      status: "Evento 201m • Toque em Largar / Acelerar"
     }
   };
 
@@ -172,7 +200,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       if (notify) setMsg(`Progresso salvo às ${state.lastSave}.`);
     } catch (_) {
-      if (notify) setMsg("Falha ao acessar armazenamento local.");
+      if (notify) setMsg("Falha ao salvar localmente.");
     }
   }
 
@@ -225,35 +253,7 @@
     };
   }
 
-  function getNearbySpot() {
-    let closest = null;
-    let minDist = 65; // metros de tolerância para entrar
-    for (const spot of CITY_SPOTS) {
-      const d = Math.abs(state.worldMeters - spot.xMeters);
-      if (d <= minDist) {
-        minDist = d;
-        closest = spot;
-      }
-    }
-    return closest;
-  }
-
-  function gearLabel(g) {
-    if (g === -1) return "R";
-    return `${g}ª`;
-  }
-
-  function setGear(nextGear) {
-    if (nextGear < -1) nextGear = -1;
-    if (nextGear > 5) nextGear = 5;
-    if (nextGear === 0) nextGear = sim.gear === -1 ? 1 : -1;
-    sim.gear = nextGear;
-    // Pequena queda de RPM na troca de marcha
-    sim.rpm = Math.max(1100, sim.rpm - 1100);
-    renderHUD();
-  }
-
-  function playEngineAudio(rpm, isTurbo, isRevving) {
+  function playEngineAudio(rpm, hasTurbo, isPop) {
     if (!state.audio) return;
     try {
       if (!sim.audioCtx) {
@@ -268,47 +268,167 @@
       const cylMult = state.car.cyl === 6 ? 0.8 : 1.0;
       const freq = (26 + (rpm / 7400) * 145) * cylMult;
 
-      const osc1 = sim.audioCtx.createOscillator();
-      const osc2 = sim.audioCtx.createOscillator();
+      const osc = sim.audioCtx.createOscillator();
+      const sub = sim.audioCtx.createOscillator();
       const filter = sim.audioCtx.createBiquadFilter();
       const gain = sim.audioCtx.createGain();
 
-      osc1.type = "sawtooth";
-      osc2.type = "triangle";
-      osc1.frequency.setValueAtTime(freq, now);
-      osc2.frequency.setValueAtTime(freq * 0.5, now);
+      osc.type = "sawtooth";
+      sub.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      sub.frequency.setValueAtTime(freq * 0.5, now);
 
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(220 + (rpm / 7400) * (isRevving ? 2200 : 1500), now);
+      filter.frequency.setValueAtTime(230 + (rpm / 7400) * 1900, now);
 
-      const amp = Math.min(0.085, 0.022 + (rpm / 7400) * 0.05 + (isRevving ? 0.015 : 0));
+      const amp = Math.min(0.085, 0.024 + (rpm / 7400) * 0.048);
       gain.gain.setValueAtTime(amp, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
 
-      osc1.connect(filter);
-      osc2.connect(filter);
+      osc.connect(filter);
+      sub.connect(filter);
       filter.connect(gain);
       gain.connect(sim.audioCtx.destination);
 
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 0.14);
-      osc2.stop(now + 0.14);
+      osc.start(now);
+      sub.start(now);
+      osc.stop(now + 0.15);
+      sub.stop(now + 0.15);
 
-      if (isTurbo && rpm > 3600 && (sim.input.gas || isRevving)) {
+      if (hasTurbo && rpm > 3600) {
         const tOsc = sim.audioCtx.createOscillator();
         const tGain = sim.audioCtx.createGain();
         tOsc.type = "sine";
-        tOsc.frequency.setValueAtTime(1350 + (rpm / 7400) * 1300, now);
-        tOsc.frequency.exponentialRampToValueAtTime(750, now + 0.16);
-        tGain.gain.setValueAtTime(0.02, now);
-        tGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.16);
+        tOsc.frequency.setValueAtTime(1300 + (rpm / 7400) * 1350, now);
+        tOsc.frequency.exponentialRampToValueAtTime(720, now + 0.18);
+        tGain.gain.setValueAtTime(0.022, now);
+        tGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.18);
         tOsc.connect(tGain);
         tGain.connect(sim.audioCtx.destination);
         tOsc.start(now);
-        tOsc.stop(now + 0.16);
+        tOsc.stop(now + 0.18);
+      }
+
+      if (isPop) {
+        const pOsc = sim.audioCtx.createOscillator();
+        const pGain = sim.audioCtx.createGain();
+        pOsc.type = "square";
+        pOsc.frequency.setValueAtTime(160, now);
+        pOsc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+        pGain.gain.setValueAtTime(0.045, now);
+        pGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+        pOsc.connect(pGain);
+        pGain.connect(sim.audioCtx.destination);
+        pOsc.start(now);
+        pOsc.stop(now + 0.09);
       }
     } catch (_) {}
+  }
+
+  function travelToSpot(spotId) {
+    const loc = MAP_LOCATIONS.find((m) => m.id === spotId);
+    if (!loc) return;
+
+    state.currentSpot = loc.id;
+    state.mode = loc.mode;
+    closeMapModal();
+
+    if (loc.mode === "arrancada") {
+      closeDrawer();
+      resetDragEvent("Pista de Arrancada 201m • Toque em Largar / Acelerar");
+    } else {
+      sim.drag.running = false;
+      sim.drag.holdingGas = false;
+      if (loc.tab) {
+        openDrawer(loc.tab);
+      } else {
+        closeDrawer();
+      }
+    }
+
+    saveGame(false);
+    renderAll();
+  }
+
+  function openMapModal() {
+    closeDrawer();
+    renderMapModal();
+    document.getElementById("map-modal")?.classList.remove("hidden");
+  }
+
+  function closeMapModal() {
+    document.getElementById("map-modal")?.classList.add("hidden");
+  }
+
+  function renderMapModal() {
+    const grid = document.getElementById("map-spots-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    MAP_LOCATIONS.forEach((loc) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `map-spot-btn ${state.currentSpot === loc.id ? "current" : ""}`;
+      btn.innerHTML = `
+        <span class="map-spot-title">${loc.name}</span>
+        <span class="map-spot-sub">${loc.subtitle}</span>
+      `;
+      btn.addEventListener("click", () => travelToSpot(loc.id));
+      grid.appendChild(btn);
+    });
+  }
+
+  function resetDragEvent(msgText) {
+    sim.drag.running = false;
+    sim.drag.holdingGas = false;
+    sim.drag.meters = 0;
+    sim.drag.speedKmh = 0;
+    sim.drag.gear = 1;
+    sim.drag.elapsed = 0;
+    sim.drag.rivalMeters = 0;
+    sim.drag.rivalSpeedKmh = 0;
+    if (msgText) sim.drag.status = msgText;
+    updateDragUI();
+  }
+
+  function startOrHoldDragGas(pressed) {
+    const specs = getCarSpecs(state.car);
+    sim.drag.holdingGas = pressed;
+    if (pressed) {
+      sim.engineOn = true;
+      if (!sim.drag.running && sim.drag.meters < sim.drag.target) {
+        sim.drag.running = true;
+        sim.drag.elapsed = 0;
+        sim.drag.meters = 0;
+        sim.drag.rivalMeters = 0;
+        sim.drag.speedKmh = 14;
+        sim.drag.rivalSpeedKmh = 13;
+        sim.drag.gear = 1;
+        playEngineAudio(5400, specs.turbo, false);
+      }
+    }
+  }
+
+  function shiftDragGear() {
+    if (!sim.drag.running) return;
+    if (sim.drag.gear < 5) {
+      sim.drag.gear += 1;
+      sim.rpm = Math.max(3200, sim.rpm - 1400);
+      sim.flame = 0.22;
+      playEngineAudio(sim.rpm, getCarSpecs(state.car).turbo, true);
+      updateDragUI();
+    }
+  }
+
+  function updateDragUI() {
+    const el = document.getElementById("drag-info");
+    if (!el) return;
+    const d = sim.drag;
+    if (d.running) {
+      el.textContent = `${Math.min(201, Math.round(d.meters))}m / 201m • ${Math.round(d.speedKmh)} km/h • ${d.gear}ª • ${d.elapsed.toFixed(2)}s`;
+    } else {
+      el.textContent = d.status;
+    }
   }
 
   function buyPart(partId, installDirect) {
@@ -320,9 +440,7 @@
     }
     state.money -= part.price;
     if (installDirect) {
-      if (!state.car.installed.includes(part.id)) {
-        state.car.installed.push(part.id);
-      }
+      if (!state.car.installed.includes(part.id)) state.car.installed.push(part.id);
       setMsg(`Comprado e instalado: ${part.name}.`);
     } else {
       state.inventory.push(part.id);
@@ -362,10 +480,10 @@
     if (idx < 0 || idx >= state.inventory.length) return;
     const id = state.inventory[idx];
     const part = PARTS.find((p) => p.id === id);
-    const value = part ? Math.round(part.price * 0.7) : 200;
+    const refund = part ? Math.round(part.price * 0.7) : 200;
     state.inventory.splice(idx, 1);
-    state.money += value;
-    setMsg(`Peça vendida por ${fmtBRL(value)}.`);
+    state.money += refund;
+    setMsg(`Peça vendida por ${fmtBRL(refund)}.`);
     saveGame(false);
     renderAll();
   }
@@ -388,8 +506,9 @@
       ...target,
       installed: []
     };
-    sim.speedMps = 0;
-    sim.gear = 1;
+    sim.engineOn = true;
+    sim.rpm = 1200;
+    playEngineAudio(1500, false, false);
     setMsg(`Agora você está com ${target.name} (${target.engine})!`);
     saveGame(false);
     renderAll();
@@ -397,34 +516,12 @@
 
   function openDrawer(tab = "pecas") {
     sim.activeTab = tab;
-    sim.input.gas = false;
-    sim.input.brake = false;
     document.getElementById("game-drawer")?.classList.remove("hidden");
     renderDrawer();
   }
 
   function closeDrawer() {
     document.getElementById("game-drawer")?.classList.add("hidden");
-  }
-
-  function handleEnterSpot() {
-    const spot = getNearbySpot();
-    if (!spot) {
-      setMsg("Aproxime-se de Garagem, Oficina, Concessionária ou Pista de Arrancada para entrar.");
-      openDrawer("pecas");
-      return;
-    }
-    if (spot.id === "arrancada") {
-      sim.dragRun.active = true;
-      sim.dragRun.meters = 0;
-      sim.dragRun.time = 0;
-      sim.gear = 1;
-      sim.speedMps = 0;
-      setMsg("Pista de Arrancada (201m) liberada! Segure Acelerar e troque marchas com Marcha +.");
-      return;
-    }
-    openDrawer(spot.tab || "pecas");
-    setMsg(`Entrou em ${spot.label}.`);
   }
 
   function renderDrawer() {
@@ -440,7 +537,7 @@
     const msgEl = document.getElementById("drawer-msg");
     if (msgEl) msgEl.textContent = sim.msg;
 
-    // Aba Peças
+    // Peças
     const pecasEl = document.getElementById("tab-pecas");
     if (pecasEl) {
       pecasEl.innerHTML = "";
@@ -472,10 +569,10 @@
       });
     }
 
-    // Aba Concessionária
-    const concEl = document.getElementById("tab-concessionaria");
-    if (concEl) {
-      concEl.innerHTML = "";
+    // Carros
+    const carrosEl = document.getElementById("tab-carros");
+    if (carrosEl) {
+      carrosEl.innerHTML = "";
       const tradeVal = Math.round(state.car.price * 0.75);
       CARS.forEach((c) => {
         const current = state.car.id === c.id;
@@ -498,14 +595,14 @@
         if (!current) {
           card.querySelector("button")?.addEventListener("click", () => buyOrSwapCar(c.id));
         }
-        concEl.appendChild(card);
+        carrosEl.appendChild(card);
       });
     }
 
-    // Aba Inventário
+    // Inventário
     const invEl = document.getElementById("tab-inventario");
     if (invEl) {
-      invEl.innerHTML = `<div class="item-compat">INSTALADAS NO CARRO (${state.car.installed.length})</div>`;
+      invEl.innerHTML = `<div class="item-compat">INSTALADAS (${state.car.installed.length})</div>`;
       if (state.car.installed.length === 0) {
         invEl.innerHTML += `<div class="item-card"><span class="item-desc">Nenhuma peça extra instalada.</span></div>`;
       } else {
@@ -515,8 +612,8 @@
           const card = document.createElement("div");
           card.className = "item-card";
           card.innerHTML = `
-            <div class="item-top"><span class="item-title">${p.name}</span><span class="item-price">Instalada</span></div>
-            <div class="item-actions"><button type="button" class="mini-btn remove">Remover para Inventário</button></div>
+            <div class="item-top"><span class="item-title">${p.name}</span><span class="item-price">Ativa</span></div>
+            <div class="item-actions"><button type="button" class="mini-btn remove">Remover p/ Inventário</button></div>
           `;
           card.querySelector("button")?.addEventListener("click", () => removePartToInv(id));
           invEl.appendChild(card);
@@ -546,7 +643,7 @@
       }
     }
 
-    // Aba Ficha & Save
+    // Ficha
     const fichaEl = document.getElementById("tab-ficha");
     if (fichaEl) {
       fichaEl.innerHTML = `
@@ -557,8 +654,7 @@
           <div class="spec-row"><span>Potência</span><strong>${specs.hp} cv</strong></div>
           <div class="spec-row"><span>Torque</span><strong>${specs.torque.toFixed(1)} kgfm</strong></div>
           <div class="spec-row"><span>Peso</span><strong>${specs.weight} kg</strong></div>
-          <div class="spec-row"><span>Posição na Cidade</span><strong>${Math.round(state.worldMeters)} m</strong></div>
-          <div class="spec-row"><span>Último Save</span><strong>${state.lastSave || "Automático"}</strong></div>
+          <div class="spec-row"><span>Último Save</span><strong>${state.lastSave || "Auto"}</strong></div>
         </div>
         <button type="button" class="btn-primary" id="btn-save-now">Salvar Agora</button>
       `;
@@ -569,226 +665,308 @@
     }
   }
 
-  function renderHUD() {
-    const specs = getCarSpecs(state.car);
-    const kmh = Math.round(Math.abs(sim.speedMps) * 3.6);
-    const spot = getNearbySpot();
-
+  function renderAll() {
+    const isDrag = state.mode === "arrancada";
     document.getElementById("hud-top")?.classList.toggle("hud-hidden", !state.started);
-    document.getElementById("drive-controls")?.classList.toggle("hud-hidden", !state.started);
     document.getElementById("start-overlay")?.classList.toggle("hidden", state.started);
+    document.getElementById("garage-dock")?.classList.toggle("hud-hidden", !state.started || isDrag);
+    document.getElementById("drag-dock")?.classList.toggle("hud-hidden", !state.started || !isDrag);
 
+    const specs = getCarSpecs(state.car);
     const nameEl = document.getElementById("hud-car-name");
     const specEl = document.getElementById("hud-car-spec");
     const moneyEl = document.getElementById("hud-money");
-    const zoneEl = document.getElementById("hud-zone-badge");
-    const gearEl = document.getElementById("gear-readout");
-    const enterBtn = document.getElementById("btn-enter-spot");
     const audioBtn = document.getElementById("btn-audio");
+    const engBtn = document.getElementById("btn-engine-toggle");
 
     if (nameEl) nameEl.textContent = state.car.name;
-    if (specEl) specEl.textContent = `${state.car.engine} • ${specs.hp} cv • ${kmh} km/h • ${gearLabel(sim.gear)}`;
+    if (specEl) specEl.textContent = `${state.car.engine} • ${specs.hp} cv • ${specs.torque.toFixed(1)} kgfm • ${specs.weight} kg`;
     if (moneyEl) moneyEl.textContent = fmtBRL(state.money);
-    if (zoneEl) zoneEl.textContent = spot ? `Perto: ${spot.label}` : `Rua • ${Math.round(state.worldMeters)}m`;
-    if (gearEl) gearEl.textContent = gearLabel(sim.gear);
-
-    if (enterBtn) {
-      enterBtn.textContent = spot ? `Entrar: ${spot.label.split(" ")[0]}` : "Oficina";
-      enterBtn.classList.toggle("highlight", Boolean(spot));
-    }
 
     if (audioBtn) {
       audioBtn.textContent = state.audio ? "Som: ON" : "Som: OFF";
       audioBtn.classList.toggle("muted", !state.audio);
     }
-  }
 
-  // Física lateral de direção, marchas, ré, frenagem, arrasto e suspensão
-  function updatePhysics(dt, specs) {
-    const gearRatios = {
-      [-1]: -3.3,
-      1: 3.5,
-      2: 2.1,
-      3: 1.45,
-      4: 1.05,
-      5: 0.82
-    };
-    const ratio = gearRatios[sim.gear] || 2.1;
-    const dir = sim.gear === -1 ? -1 : 1;
-
-    // Força de tração baseada em potência, torque, peso e relação de marcha
-    const powerFactor = (specs.hp * 0.65 + specs.torque * 8.5) / Math.max(600, specs.weight);
-    const gearBoost = Math.min(2.2, Math.abs(ratio) * 0.62);
-    const maxSpeedMps = sim.gear === -1 ? 10 : 28 + sim.gear * 7.5 + (specs.hp - 90) * 0.12;
-
-    let accel = 0;
-
-    if (sim.input.gas) {
-      accel += dir * powerFactor * gearBoost * 8.2;
+    if (engBtn) {
+      engBtn.textContent = sim.engineOn ? "Desligar" : "Ligar Motor";
+      engBtn.classList.toggle("active", sim.engineOn);
     }
 
-    if (sim.input.brake) {
-      if (Math.abs(sim.speedMps) > 0.4) {
-        accel += -Math.sign(sim.speedMps) * 18.5;
-      } else {
-        // Se parado e segurar freio, recua suavemente
-        accel += -3.5;
-      }
-    }
-
-    // Arrasto aerodinâmico e resistência de rolagem
-    const drag = -sim.speedMps * 0.48 - Math.sign(sim.speedMps) * 0.65;
-    accel += drag;
-
-    sim.speedMps += accel * dt;
-    if (sim.speedMps > maxSpeedMps) sim.speedMps = maxSpeedMps;
-    if (sim.speedMps < -11) sim.speedMps = -11;
-    if (Math.abs(sim.speedMps) < 0.08 && !sim.input.gas && !sim.input.brake) {
-      sim.speedMps = 0;
-    }
-
-    // Avanço no mapa da cidade (0m a 2400m)
-    state.worldMeters += sim.speedMps * dt;
-    if (state.worldMeters < 0) {
-      state.worldMeters = 0;
-      sim.speedMps = Math.max(0, sim.speedMps);
-    } else if (state.worldMeters > 2400) {
-      state.worldMeters = 2400;
-      sim.speedMps = Math.min(0, sim.speedMps);
-    }
-
-    // Cálculo de RPM
-    const speedRatio = Math.min(1, Math.abs(sim.speedMps) / Math.max(1, maxSpeedMps));
-    const idleBase = specs.cam ? 1120 + Math.sin(performance.now() * 0.025) * 140 : 950;
-    let targetRpm = idleBase + speedRatio * 5400;
-    if (sim.input.gas) targetRpm += 950;
-    if (sim.input.brake && Math.abs(sim.speedMps) < 1) targetRpm = idleBase;
-    targetRpm = Math.min(7200, Math.max(idleBase, targetRpm));
-
-    sim.rpm += (targetRpm - sim.rpm) * Math.min(1, dt * 9);
-    sim.wheelAngle += sim.speedMps * dt * 2.4;
-
-    // Inclinação visual da suspensão
-    const targetPitch = sim.input.gas ? -0.022 : sim.input.brake ? 0.028 : 0;
-    sim.pitch += (targetPitch - sim.pitch) * Math.min(1, dt * 10);
-
-    // Pista de arrancada (201m)
-    if (sim.dragRun.active) {
-      if (sim.speedMps > 0.5) {
-        sim.dragRun.time += dt;
-        sim.dragRun.meters += sim.speedMps * dt;
-      }
-      if (sim.dragRun.meters >= sim.dragRun.target) {
-        sim.dragRun.active = false;
-        const tempo = sim.dragRun.time.toFixed(2);
-        const prize = 2500 + Math.round(specs.hp * 8);
-        state.money += prize;
-        if (!sim.dragRun.bestTime || sim.dragRun.time < sim.dragRun.bestTime) {
-          sim.dragRun.bestTime = sim.dragRun.time;
-        }
-        setMsg(`201m concluídos em ${tempo}s! Prêmio: ${fmtBRL(prize)}.`);
-        saveGame(false);
-        renderAll();
-      }
-    }
-
-    // Fumaça no escapamento / arrancada
-    if ((sim.input.gas && Math.abs(sim.speedMps) < 8) || (sim.input.gas && sim.rpm > 5200 && Math.random() < 0.35)) {
-      sim.smoke.push({
-        x: 255,
-        y: 382,
-        vx: -1.8 - Math.random() * 1.5,
-        vy: -0.4 - Math.random() * 0.6,
-        r: 5 + Math.random() * 4,
-        alpha: 0.45
-      });
-    }
-
-    // Áudio contínuo do motor
-    sim.soundTimer -= dt;
-    if (sim.soundTimer <= 0) {
-      sim.soundTimer = Math.max(0.075, 0.15 - (sim.rpm / 7400) * 0.07);
-      playEngineAudio(sim.rpm, specs.turbo, sim.input.gas);
+    if (!document.getElementById("game-drawer")?.classList.contains("hidden")) {
+      renderDrawer();
     }
   }
 
-  function drawCityAndCar(ctx, w, h, specs) {
-    const groundY = h * 0.75;
-    const sidewalkY = groundY - 22;
+  function drawDetailedCar(ctx, car, specs, centerX, bodyY, wheelY, wheelR, isRival = false) {
+    ctx.save();
+    ctx.translate(centerX, bodyY);
 
-    // Céu / fundo urbano
-    const sky = ctx.createLinearGradient(0, 0, 0, sidewalkY);
-    sky.addColorStop(0, "#0c1424");
-    sky.addColorStop(1, "#1b283d");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, sidewalkY);
-
-    // Prédios ao fundo com paralaxe
-    const bgOffset = -(state.worldMeters * 18) % 260;
-    for (let x = bgOffset - 260; x < w + 260; x += 260) {
-      ctx.fillStyle = "#121a28";
-      ctx.fillRect(x + 12, 110, 110, sidewalkY - 110);
-      ctx.fillStyle = "#162032";
-      ctx.fillRect(x + 136, 150, 104, sidewalkY - 150);
-
-      // Janelas iluminadas
-      ctx.fillStyle = "rgba(253, 230, 138, 0.16)";
-      for (let wy = 135; wy < sidewalkY - 50; wy += 36) {
-        ctx.fillRect(x + 28, wy, 18, 14);
-        ctx.fillRect(x + 58, wy, 18, 14);
-        ctx.fillRect(x + 88, wy, 18, 14);
-      }
-    }
-
-    // Calçada
-    ctx.fillStyle = "#2b3545";
-    ctx.fillRect(0, sidewalkY, w, groundY - sidewalkY);
-
-    // Estabelecimentos e placas ao longo do mapa (1 metro = 24 px na tela em relação ao carro)
-    const pxPerMeter = 24;
-    const carScreenX = 280;
-
-    CITY_SPOTS.forEach((spot) => {
-      const sx = carScreenX + (spot.xMeters - state.worldMeters) * pxPerMeter;
-      if (sx < -220 || sx > w + 220) return;
-
-      // Fachada / galpão do estabelecimento
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = spot.color;
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(sx - 68, sidewalkY - 112, 136, 112);
-      ctx.strokeRect(sx - 68, sidewalkY - 112, 136, 112);
-
-      // Porta / portão
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(sx - 34, sidewalkY - 66, 68, 66);
-
-      // Placa superior
-      ctx.fillStyle = spot.color;
-      ctx.fillRect(sx - 76, sidewalkY - 140, 152, 24);
-      ctx.fillStyle = "#070b10";
-      ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(spot.label.toUpperCase(), sx, sidewalkY - 124);
-      ctx.textAlign = "left";
-    });
-
-    // Asfalto
-    ctx.fillStyle = "#10141c";
-    ctx.fillRect(0, groundY, w, h - groundY);
-
-    // Faixa central da rua
-    ctx.strokeStyle = "#f4a261";
-    ctx.lineWidth = 4;
-    ctx.setLineDash([36, 26]);
-    ctx.lineDashOffset = state.worldMeters * pxPerMeter;
+    // Sombra realista no piso
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
     ctx.beginPath();
-    ctx.moveTo(0, groundY + 42);
-    ctx.lineTo(w, groundY + 42);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.ellipse(0, wheelY - bodyY + wheelR + 2, 178, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Partículas de fumaça
+    // Labareda de escape em corte/troca
+    if (!isRival && sim.flame > 0) {
+      ctx.fillStyle = `rgba(251, 146, 60, ${Math.min(1, sim.flame * 3.5)})`;
+      ctx.beginPath();
+      ctx.ellipse(-182, -14, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Escapamento traseiro
+    ctx.strokeStyle = specs.sportExhaust ? "#e2e8f0" : "#64748b";
+    ctx.lineWidth = specs.sportExhaust ? 8 : 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-154, -14);
+    ctx.lineTo(-174, -14);
+    ctx.stroke();
+
+    // Carroceria detalhada com proporções distintas
+    ctx.fillStyle = isRival ? "#475569" : car.color;
+    ctx.strokeStyle = "#06080c";
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+
+    if (car.bodyType === "seda") {
+      ctx.moveTo(-156, -18);
+      ctx.lineTo(-152, -68);
+      ctx.lineTo(-82, -70);
+      ctx.lineTo(-40, -120);
+      ctx.lineTo(74, -120);
+      ctx.lineTo(114, -68);
+      ctx.lineTo(172, -58);
+      ctx.lineTo(176, -20);
+      ctx.lineTo(164, -12);
+      ctx.lineTo(-148, -12);
+    } else if (car.bodyType === "hatch") {
+      ctx.moveTo(-150, -18);
+      ctx.quadraticCurveTo(-146, -72, -104, -114);
+      ctx.lineTo(72, -116);
+      ctx.quadraticCurveTo(116, -106, 142, -64);
+      ctx.lineTo(170, -54);
+      ctx.lineTo(174, -20);
+      ctx.lineTo(162, -12);
+      ctx.lineTo(-144, -12);
+    } else {
+      // Quadrado clássico (Gol / Uno)
+      ctx.moveTo(-152, -18);
+      ctx.lineTo(-148, -72);
+      ctx.lineTo(-116, -124);
+      ctx.lineTo(68, -124);
+      ctx.lineTo(112, -72);
+      ctx.lineTo(168, -58);
+      ctx.lineTo(172, -20);
+      ctx.lineTo(160, -12);
+      ctx.lineTo(-146, -12);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Friso lateral e maçaneta
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillRect(-146, -42, 312, 4);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-12, -74, 22, 6);
+
+    // Vidros com moldura e reflexo
+    ctx.fillStyle = "#0d1624";
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-106, -74);
+    ctx.lineTo(-88, -114);
+    ctx.lineTo(-8, -114);
+    ctx.lineTo(-8, -74);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(4, -74);
+    ctx.lineTo(4, -114);
+    ctx.lineTo(60, -114);
+    ctx.lineTo(96, -74);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Reflexo diagonal no vidro
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-74, -108);
+    ctx.lineTo(-92, -78);
+    ctx.moveTo(22, -108);
+    ctx.lineTo(6, -78);
+    ctx.stroke();
+
+    // Intercooler frontal se tiver kit turbo
+    if (!isRival && specs.turbo) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(166, -44, 10, 24);
+      ctx.strokeRect(166, -44, 10, 24);
+    }
+
+    // Para-choques, farol e lanterna
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(166, -24, 12, 12);
+    ctx.fillRect(-162, -24, 12, 12);
+
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(154, -52, 13, 13);
+
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(-155, -56, 10, 18);
+
+    ctx.restore();
+
+    // Rodas girando com pneu e aro
+    [-90, 112].forEach((offsetX) => {
+      const wx = centerX + offsetX;
+
+      // Cavidade escura da roda
+      ctx.fillStyle = "#06080c";
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, wheelR + 6, Math.PI, 0);
+      ctx.fill();
+
+      // Pneu
+      ctx.fillStyle = "#121720";
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#06080c";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Aro giratório
+      ctx.save();
+      ctx.translate(wx, wheelY);
+      ctx.rotate(sim.wheelAngle);
+
+      ctx.fillStyle = specs.sportWheels ? "#e2e8f0" : "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      const spokes = specs.sportWheels ? 6 : 4;
+      for (let i = 0; i < spokes; i++) {
+        const ang = (i * Math.PI * 2) / spokes;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang) * wheelR * 0.56, Math.sin(ang) * wheelR * 0.56);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawScene(ctx, w, h, specs, now) {
+    const groundY = h * 0.76;
+
+    if (state.mode === "arrancada") {
+      // Cenário de Arrancada (201m)
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+      sky.addColorStop(0, "#141018");
+      sky.addColorStop(1, "#251922");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // Pórtico de largada
+      ctx.fillStyle = "#27272a";
+      ctx.fillRect(110, groundY - 190, 12, 190);
+      ctx.fillRect(92, groundY - 198, 48, 26);
+      ctx.fillStyle = sim.drag.running ? "#22c55e" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(116, groundY - 185, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pista preparada
+      ctx.fillStyle = "#11151d";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f4a261";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([34, 24]);
+      ctx.lineDashOffset = sim.trackScroll;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 42);
+      ctx.lineTo(w, groundY + 42);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Barra de progresso 201m
+      const pct = Math.min(1, sim.drag.meters / sim.drag.target);
+      ctx.fillStyle = "rgba(10,14,21,0.84)";
+      ctx.fillRect(20, 14, 250, 26);
+      ctx.fillStyle = "#e63946";
+      ctx.fillRect(22, 16, 246 * pct, 22);
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`ARRANCADA 201m: ${Math.min(201, Math.round(sim.drag.meters))}m`, 30, 31);
+    } else {
+      // Cenário de Garagem / Oficina / Preparação
+      const wall = ctx.createLinearGradient(0, 0, 0, groundY);
+      wall.addColorStop(0, "#141c28");
+      wall.addColorStop(1, "#0c1118");
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // Faixa decorativa da garagem
+      ctx.fillStyle = "#192332";
+      ctx.fillRect(0, groundY - 140, w, 140);
+      ctx.fillStyle = state.currentSpot === "concessionaria" ? "#f4a261" : "#e63946";
+      ctx.fillRect(0, groundY - 144, w, 4);
+
+      // Bancada de oficina à esquerda
+      ctx.fillStyle = "#222e42";
+      ctx.fillRect(42, groundY - 125, 195, 125);
+      ctx.fillStyle = "#364661";
+      ctx.fillRect(36, groundY - 133, 207, 10);
+
+      // Piso da garagem
+      ctx.fillStyle = "#181e29";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.stroke();
+
+      // Badge do local atual no canto superior esquerdo
+      const loc = MAP_LOCATIONS.find((m) => m.id === state.currentSpot) || MAP_LOCATIONS[0];
+      ctx.fillStyle = "rgba(10,14,21,0.82)";
+      ctx.fillRect(20, 14, 240, 26);
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.strokeRect(20, 14, 240, 26);
+      ctx.fillStyle = "#f4a261";
+      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`LOCAL: ${loc.name.toUpperCase()}`, 30, 31);
+    }
+
+    // Fumaça
     for (let i = sim.smoke.length - 1; i >= 0; i--) {
       const p = sim.smoke[i];
       p.x += p.vx;
@@ -805,215 +983,124 @@
       ctx.fill();
     }
 
-    // Carro do jogador na cena
-    const wheelR = specs.sportWheels ? 42 : 39;
+    const wheelR = specs.sportWheels ? 44 : 41;
     const wheelY = groundY - wheelR;
-    const dropPx = specs.lowered ? 10 : 0;
-    const vib = Math.sin(performance.now() * 0.04) * (0.8 + sim.rpm / 4500);
+    const dropPx = specs.lowered ? 11 : 0;
+    const vib = sim.engineOn ? Math.sin(now * 0.04) * (1 + sim.rpm / 3800) : 0;
     const bodyY = wheelY + dropPx + vib;
 
-    ctx.save();
-    ctx.translate(carScreenX, bodyY);
-    ctx.rotate(sim.pitch);
-
-    // Sombra no chão
-    ctx.fillStyle = "rgba(0,0,0,0.5)";
-    ctx.beginPath();
-    ctx.ellipse(0, groundY - bodyY + 3, 155, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Escapamento traseiro
-    ctx.strokeStyle = specs.sportExhaust ? "#e2e8f0" : "#64748b";
-    ctx.lineWidth = specs.sportExhaust ? 7 : 5;
-    ctx.beginPath();
-    ctx.moveTo(-148, -14);
-    ctx.lineTo(-172, -14);
-    ctx.stroke();
-
-    // Carroceria desenhada por estilo
-    ctx.fillStyle = state.car.color;
-    ctx.strokeStyle = "#07090e";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-
-    if (state.car.style === "seda") {
-      ctx.moveTo(-152, -16);
-      ctx.lineTo(-148, -64);
-      ctx.lineTo(-82, -66);
-      ctx.lineTo(-42, -114);
-      ctx.lineTo(68, -114);
-      ctx.lineTo(104, -64);
-      ctx.lineTo(164, -56);
-      ctx.lineTo(168, -18);
-      ctx.lineTo(-148, -12);
-    } else if (state.car.style === "hatch") {
-      ctx.moveTo(-146, -16);
-      ctx.quadraticCurveTo(-142, -68, -104, -108);
-      ctx.lineTo(68, -110);
-      ctx.quadraticCurveTo(108, -100, 134, -62);
-      ctx.lineTo(162, -52);
-      ctx.lineTo(166, -18);
-      ctx.lineTo(-142, -12);
-    } else {
-      // Quadrado (Gol / Uno)
-      ctx.moveTo(-146, -16);
-      ctx.lineTo(-142, -68);
-      ctx.lineTo(-114, -118);
-      ctx.lineTo(66, -118);
-      ctx.lineTo(108, -68);
-      ctx.lineTo(162, -56);
-      ctx.lineTo(166, -18);
-      ctx.lineTo(-142, -12);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Vidros laterais
-    ctx.fillStyle = "#0e1726";
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-104, -70);
-    ctx.lineTo(-88, -108);
-    ctx.lineTo(-10, -108);
-    ctx.lineTo(-10, -70);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(2, -70);
-    ctx.lineTo(2, -108);
-    ctx.lineTo(58, -108);
-    ctx.lineTo(92, -70);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Intercooler frontal se tiver turbo
-    if (specs.turbo) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(162, -40, 9, 22);
+    if (state.mode === "arrancada") {
+      const diffMeters = sim.drag.rivalMeters - sim.drag.meters;
+      const rivalX = Math.min(680, Math.max(260, 490 + diffMeters * 9));
+      drawDetailedCar(ctx, CARS[3], { sportWheels: false, sportExhaust: false, turbo: false }, rivalX, bodyY - 12, wheelY - 8, wheelR - 2, true);
     }
 
-    // Farol e lanterna
-    ctx.fillStyle = "#fde68a";
-    ctx.fillRect(148, -50, 12, 12);
-    ctx.fillStyle = sim.input.brake ? "#ff2a2a" : "#b91c1c";
-    ctx.fillRect(-150, -52, 9, 15);
+    drawDetailedCar(ctx, state.car, specs, 490, bodyY, wheelY, wheelR, false);
 
-    ctx.restore();
-
-    // Rodas girando no chão
-    [-86, 108].forEach((offsetX) => {
-      const wx = carScreenX + offsetX;
-      ctx.fillStyle = "#07090d";
-      ctx.beginPath();
-      ctx.arc(wx, wheelY, wheelR + 5, Math.PI, 0);
-      ctx.fill();
-
-      ctx.fillStyle = "#141a23";
-      ctx.beginPath();
-      ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(wx, wheelY);
-      ctx.rotate(sim.wheelAngle);
-      ctx.fillStyle = specs.sportWheels ? "#e2e8f0" : "#94a3b8";
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR * 0.58, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 2.8;
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * -wheelR * 0.48, Math.sin(a) * -wheelR * 0.48);
-        ctx.lineTo(Math.cos(a) * wheelR * 0.48, Math.sin(a) * wheelR * 0.48);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
-
-    // Instrumento compacto de RPM / Velocidade / Arrancada no canto superior direito do Canvas
-    ctx.fillStyle = "rgba(10, 14, 21, 0.82)";
-    ctx.fillRect(w - 244, 14, 228, 42);
+    // RPM no canto superior direito
+    ctx.fillStyle = "rgba(10,14,21,0.82)";
+    ctx.fillRect(w - 224, 14, 208, 30);
     ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    ctx.strokeRect(w - 244, 14, 228, 42);
-
-    const kmh = Math.round(Math.abs(sim.speedMps) * 3.6);
-    ctx.fillStyle = "#f3f6fa";
+    ctx.strokeRect(w - 224, 14, 208, 30);
+    ctx.fillStyle = sim.engineOn ? "#2ec4b6" : "#98a6ba";
     ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`${kmh} km/h • ${Math.round(sim.rpm)} RPM`, w - 232, 32);
-
-    ctx.fillStyle = sim.dragRun.active ? "#38bdf8" : "#96a4b8";
-    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(
-      sim.dragRun.active
-        ? `Arrancada: ${Math.min(201, Math.round(sim.dragRun.meters))}m / 201m (${sim.dragRun.time.toFixed(2)}s)`
-        : `Via: ${Math.round(state.worldMeters)}m / 2400m`,
-      w - 232,
-      48
+      sim.engineOn ? `${state.car.engine} • ${Math.round(sim.rpm)} RPM` : "MOTOR DESLIGADO",
+      w - 212,
+      33
     );
   }
 
-  function renderAll() {
-    renderHUD();
-    if (!document.getElementById("game-drawer")?.classList.contains("hidden")) {
-      renderDrawer();
-    }
-  }
-
-  function loop(now) {
+  function step(now) {
     const dt = Math.min(0.05, (now - sim.lastTime) / 1000);
     sim.lastTime = now;
 
     const specs = getCarSpecs(state.car);
-    if (state.started) {
-      updatePhysics(dt, specs);
+    if (sim.flame > 0) sim.flame = Math.max(0, sim.flame - dt);
+
+    if (state.mode === "arrancada" && sim.drag.running) {
+      sim.drag.elapsed += dt;
+      const gasMult = sim.drag.holdingGas ? 1.0 : 0.25;
+      const powerRatio = (specs.hp * 0.72 + specs.torque * 9.2) / Math.max(550, specs.weight);
+      const gearCap = 58 + sim.drag.gear * 38;
+
+      sim.drag.speedKmh = Math.min(gearCap, sim.drag.speedKmh + powerRatio * 145 * gasMult * dt);
+      sim.drag.meters += (sim.drag.speedKmh / 3.6) * dt;
+
+      sim.drag.rivalSpeedKmh = Math.min(168, sim.drag.rivalSpeedKmh + 64 * dt);
+      sim.drag.rivalMeters += (sim.drag.rivalSpeedKmh / 3.6) * dt;
+
+      sim.targetRpm = Math.min(7200, 2600 + (sim.drag.speedKmh / gearCap) * 4400);
+      sim.rpm += (sim.targetRpm - sim.rpm) * Math.min(1, dt * 10);
+      sim.wheelAngle += dt * (sim.drag.speedKmh * 0.45);
+      sim.trackScroll += dt * (sim.drag.speedKmh * 13);
+
+      if (sim.drag.meters >= sim.drag.target) {
+        sim.drag.running = false;
+        sim.drag.holdingGas = false;
+        const won = sim.drag.meters >= sim.drag.rivalMeters;
+        const prize = won ? 3000 + Math.round(specs.hp * 10) : 1000;
+        state.money += prize;
+        sim.drag.status = won
+          ? `Vitória em ${sim.drag.elapsed.toFixed(2)}s! +${fmtBRL(prize)}`
+          : `201m em ${sim.drag.elapsed.toFixed(2)}s • Prêmio ${fmtBRL(prize)}`;
+        saveGame(false);
+        renderAll();
+      }
+      updateDragUI();
+    } else if (sim.engineOn) {
+      const idleBase = specs.cam ? 1100 + Math.sin(now * 0.025) * 140 : 940;
+      if (sim.revTimer > 0) {
+        sim.revTimer -= dt;
+        sim.targetRpm = 6900;
+        if (sim.rpm > 6500 && Math.random() < 0.25) {
+          sim.flame = 0.14;
+          playEngineAudio(sim.rpm, specs.turbo, true);
+        }
+      } else {
+        sim.targetRpm = idleBase;
+      }
+      sim.rpm += (sim.targetRpm - sim.rpm) * Math.min(1, dt * 9);
+      sim.wheelAngle += dt * (sim.rpm / 1600);
+    } else {
+      sim.rpm += (0 - sim.rpm) * Math.min(1, dt * 10);
+      if (sim.rpm < 20) sim.rpm = 0;
+    }
+
+    sim.soundCooldown -= dt;
+    if (sim.engineOn && sim.rpm > 200 && sim.soundCooldown <= 0) {
+      sim.soundCooldown = Math.max(0.075, 0.15 - (sim.rpm / 7400) * 0.07);
+      playEngineAudio(sim.rpm, specs.turbo, false);
+    }
+
+    if (sim.engineOn && Math.random() < (sim.rpm > 3500 ? 0.45 : 0.14)) {
+      sim.smoke.push({
+        x: 315,
+        y: 386,
+        vx: -1.5 - Math.random() * 1.6,
+        vy: -0.35 - Math.random() * 0.5,
+        r: 4 + Math.random() * 3,
+        alpha: 0.4
+      });
     }
 
     const canvas = document.getElementById("game-canvas");
     if (canvas) {
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        drawCityAndCar(ctx, canvas.width, canvas.height, specs);
+        drawScene(ctx, canvas.width, canvas.height, specs, now);
       }
     }
 
-    if (state.started) {
-      renderHUD();
-    }
-
-    requestAnimationFrame(loop);
-  }
-
-  function bindHoldButton(id, propName) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const press = (e) => {
-      e.preventDefault();
-      sim.input[propName] = true;
-      el.classList.add("pressed");
-    };
-    const release = (e) => {
-      e.preventDefault();
-      sim.input[propName] = false;
-      el.classList.remove("pressed");
-    };
-    el.addEventListener("pointerdown", press);
-    el.addEventListener("pointerup", release);
-    el.addEventListener("pointerleave", release);
-    el.addEventListener("pointercancel", release);
+    requestAnimationFrame(step);
   }
 
   function bindEvents() {
     document.getElementById("btn-start")?.addEventListener("click", () => {
       state.started = true;
-      playEngineAudio(1400, false, true);
+      sim.engineOn = true;
+      sim.rpm = 1150;
+      playEngineAudio(1500, false, false);
       saveGame(false);
       renderAll();
     });
@@ -1021,17 +1108,21 @@
     document.getElementById("btn-reset")?.addEventListener("click", () => {
       state = createInitialState();
       state.started = true;
-      sim.speedMps = 0;
-      sim.gear = 1;
-      sim.dragRun.active = false;
-      setMsg("Novo save iniciado com R$ 25.000 e VW Gol CL 1988.");
+      sim.engineOn = true;
+      sim.rpm = 1050;
+      resetDragEvent("Evento 201m • Toque em Largar / Acelerar");
+      setMsg("Novo save criado com R$ 25.000 e VW Gol CL 1988.");
       saveGame(false);
       renderAll();
     });
 
+    document.getElementById("btn-open-map")?.addEventListener("click", openMapModal);
+    document.getElementById("btn-dock-map")?.addEventListener("click", openMapModal);
+    document.getElementById("btn-close-map")?.addEventListener("click", closeMapModal);
+
     document.getElementById("btn-audio")?.addEventListener("click", () => {
       state.audio = !state.audio;
-      if (state.audio) playEngineAudio(1500, false, true);
+      if (state.audio) playEngineAudio(1500, false, false);
       saveGame(false);
       renderAll();
     });
@@ -1041,9 +1132,9 @@
       renderAll();
     });
 
-    document.getElementById("btn-menu")?.addEventListener("click", () => openDrawer("pecas"));
-    document.getElementById("btn-close-drawer")?.addEventListener("click", () => closeDrawer());
-    document.getElementById("btn-enter-spot")?.addEventListener("click", () => handleEnterSpot());
+    document.getElementById("btn-open-garage")?.addEventListener("click", () => openDrawer("pecas"));
+    document.getElementById("btn-dock-workshop")?.addEventListener("click", () => openDrawer("pecas"));
+    document.getElementById("btn-close-drawer")?.addEventListener("click", closeDrawer);
 
     document.querySelectorAll(".drawer-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1051,18 +1142,50 @@
       });
     });
 
-    document.getElementById("btn-gear-up")?.addEventListener("click", () => setGear(sim.gear + 1));
-    document.getElementById("btn-gear-down")?.addEventListener("click", () => setGear(sim.gear - 1));
-    document.getElementById("btn-gear-rev")?.addEventListener("click", () => setGear(-1));
+    document.getElementById("btn-engine-toggle")?.addEventListener("click", () => {
+      sim.engineOn = !sim.engineOn;
+      if (sim.engineOn) {
+        sim.rpm = 1150;
+        playEngineAudio(1500, getCarSpecs(state.car).turbo, false);
+      } else {
+        sim.revTimer = 0;
+      }
+      renderAll();
+    });
 
-    bindHoldButton("btn-gas", "gas");
-    bindHoldButton("btn-brake", "brake");
+    document.getElementById("btn-rev-once")?.addEventListener("click", () => {
+      const specs = getCarSpecs(state.car);
+      sim.engineOn = true;
+      sim.revTimer = 0.85;
+      sim.flame = 0.16;
+      playEngineAudio(6600, specs.turbo, true);
+      renderAll();
+    });
+
+    const launchBtn = document.getElementById("btn-drag-launch");
+    if (launchBtn) {
+      launchBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        startOrHoldDragGas(true);
+      });
+      launchBtn.addEventListener("pointerup", (e) => {
+        e.preventDefault();
+        startOrHoldDragGas(false);
+      });
+      launchBtn.addEventListener("pointerleave", () => startOrHoldDragGas(false));
+      launchBtn.addEventListener("pointercancel", () => startOrHoldDragGas(false));
+    }
+
+    document.getElementById("btn-drag-shift")?.addEventListener("click", shiftDragGear);
+    document.getElementById("btn-drag-retry")?.addEventListener("click", () => {
+      resetDragEvent("Evento 201m • Pronto para largar");
+    });
   }
 
   function init() {
     bindEvents();
     renderAll();
-    requestAnimationFrame(loop);
+    requestAnimationFrame(step);
   }
 
   if (document.readyState === "loading") {
