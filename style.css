@@ -1,15 +1,15 @@
 :root {
-  --bg: #080b10;
-  --surface: rgba(15, 20, 29, 0.95);
-  --card: rgba(24, 32, 46, 0.94);
+  --bg: #070a0f;
+  --surface: rgba(15, 21, 31, 0.96);
+  --card: rgba(24, 33, 48, 0.95);
   --border: rgba(255, 255, 255, 0.12);
-  --text: #f3f6fa;
-  --muted: #96a4b8;
+  --text: #f5f7fb;
+  --muted: #98a6ba;
   --accent: #e63946;
-  --accent-bright: #ff4d5c;
+  --accent-hover: #ff4c5b;
   --ok: #2ec4b6;
   --warn: #f4a261;
-  --brake: #d9534f;
+  --blue: #38bdf8;
 }
 
 * {
@@ -29,7 +29,7 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
-  touch-action: none;
+  touch-action: manipulation;
 }
 
 #game-shell {
@@ -49,7 +49,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: max(6px, env(safe-area-inset-top)) 10px 6px;
-  background: rgba(10, 14, 21, 0.94);
+  background: rgba(10, 14, 21, 0.95);
   border-bottom: 1px solid var(--border);
   z-index: 20;
   flex-shrink: 0;
@@ -75,26 +75,6 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.hud-center {
-  display: none;
-}
-
-@media (min-width: 720px) {
-  .hud-center {
-    display: flex;
-  }
-}
-
-.hud-zone-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--warn);
-  background: rgba(244, 162, 97, 0.12);
-  border: 1px solid rgba(244, 162, 97, 0.32);
-  padding: 4px 10px;
-  border-radius: 999px;
 }
 
 .hud-right {
@@ -123,7 +103,12 @@ body {
   padding: 5px 8px;
   border-radius: 8px;
   cursor: pointer;
-  touch-action: manipulation;
+}
+
+.hud-btn-map {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--blue);
 }
 
 .hud-btn.muted {
@@ -136,7 +121,7 @@ body {
   border-color: var(--accent);
 }
 
-/* Área do Canvas */
+/* Canvas */
 #canvas-wrap {
   position: relative;
   flex: 1;
@@ -164,7 +149,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: radial-gradient(circle at center, rgba(10, 14, 22, 0.76), rgba(6, 8, 12, 0.94));
+  background: radial-gradient(circle at center, rgba(10, 14, 22, 0.78), rgba(6, 8, 12, 0.94));
   z-index: 30;
 }
 
@@ -182,12 +167,12 @@ body {
   border-radius: 16px;
   padding: 18px;
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
 }
 
 .tag-pill {
   display: inline-block;
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--warn);
@@ -224,16 +209,11 @@ body {
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
-  touch-action: manipulation;
 }
 
 .btn-primary {
   background: var(--accent);
   color: #fff;
-}
-
-.btn-primary:active {
-  background: var(--accent-bright);
 }
 
 .btn-secondary {
@@ -248,30 +228,127 @@ body {
   color: var(--muted);
 }
 
-/* Controles Touch na Tela */
-.drive-controls {
+/* Modal do Mapa */
+.map-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 13, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 28;
+}
+
+.map-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: 92%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.map-header p {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.map-spot-btn {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-spot-btn:active,
+.map-spot-btn.current {
+  border-color: var(--blue);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.map-spot-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.map-spot-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* Docks Inferiores */
+.garage-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px;
+  background: rgba(11, 15, 22, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  z-index: 15;
+}
+
+.drag-dock {
   position: absolute;
   left: 10px;
   right: 10px;
   bottom: max(8px, env(safe-area-inset-bottom));
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 8px;
-  pointer-events: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(11, 15, 22, 0.94);
+  border: 1px solid rgba(230, 57, 70, 0.45);
+  border-radius: 12px;
   z-index: 15;
 }
 
-.drive-group {
-  display: flex;
-  align-items: center;
+.drag-info {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--warn);
+  text-align: center;
+}
+
+.drag-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.9fr;
   gap: 6px;
-  pointer-events: auto;
-  background: rgba(11, 15, 22, 0.78);
-  padding: 6px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  backdrop-filter: blur(8px);
 }
 
 .ctrl-btn {
@@ -280,44 +357,35 @@ body {
   color: var(--text);
   font-size: 0.74rem;
   font-weight: 700;
-  padding: 10px 10px;
+  padding: 9px 7px;
   border-radius: 9px;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ctrl-btn.pressed {
-  transform: scale(0.96);
-  filter: brightness(1.2);
-}
-
-.gear-readout {
-  min-width: 34px;
-  text-align: center;
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--warn);
-}
-
-.ctrl-enter {
-  background: rgba(46, 196, 182, 0.18);
-  border-color: rgba(46, 196, 182, 0.5);
+.ctrl-btn.active {
+  border-color: var(--ok);
   color: var(--ok);
 }
 
-.ctrl-enter.highlight {
-  background: var(--ok);
-  color: #071014;
-}
-
-.ctrl-brake {
-  background: rgba(217, 83, 79, 0.25);
-  border-color: rgba(217, 83, 79, 0.55);
+.ctrl-map-inline {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--blue);
 }
 
 .ctrl-gas {
   background: var(--accent);
   border-color: var(--accent);
-  padding: 10px 16px;
+  color: #fff;
+}
+
+.ctrl-gear {
+  background: rgba(244, 162, 97, 0.18);
+  border-color: rgba(244, 162, 97, 0.45);
+  color: var(--warn);
 }
 
 /* Gaveta */
@@ -333,8 +401,7 @@ body {
   display: flex;
   flex-direction: column;
   z-index: 25;
-  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.7);
-  touch-action: pan-y;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.72);
 }
 
 .drawer-header {
@@ -363,7 +430,6 @@ body {
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
-  touch-action: manipulation;
 }
 
 .drawer-tab.active {
@@ -381,7 +447,6 @@ body {
   color: var(--text);
   cursor: pointer;
   flex-shrink: 0;
-  touch-action: manipulation;
 }
 
 .drawer-msg {
@@ -399,7 +464,6 @@ body {
   flex: 1;
   gap: 8px;
   flex-direction: column;
-  -webkit-overflow-scrolling: touch;
 }
 
 .drawer-panel.active {
@@ -463,7 +527,6 @@ body {
   font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
-  touch-action: manipulation;
 }
 
 .mini-btn.install {
