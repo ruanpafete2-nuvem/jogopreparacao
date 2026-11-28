@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Projeto BR 2D — Etapa 1</title>
-  <link rel="stylesheet" href="style.css?v=301" />
+  <title>Projeto BR 2D — Mapa, Garagem &amp; Arrancada</title>
+  <link rel="stylesheet" href="style.css?v=400" />
 </head>
 <body>
   <div id="game-shell">
@@ -14,16 +14,14 @@
     <header id="hud-top" class="hud-hidden">
       <div class="hud-left">
         <span class="hud-car-name" id="hud-car-name">VW Gol CL 1988</span>
-        <span class="hud-car-spec" id="hud-car-spec">AP 1.8 • 92 cv • 0 km/h • R</span>
-      </div>
-      <div class="hud-center">
-        <span class="hud-zone-badge" id="hud-zone-badge">Garagem</span>
+        <span class="hud-car-spec" id="hud-car-spec">AP 1.8 • 92 cv • 920 kg</span>
       </div>
       <div class="hud-right">
         <div class="hud-money" id="hud-money">R$ 25.000</div>
+        <button type="button" class="hud-btn hud-btn-map" id="btn-open-map">Mapa</button>
         <button type="button" class="hud-btn" id="btn-audio">Som: ON</button>
         <button type="button" class="hud-btn" id="btn-save">Save</button>
-        <button type="button" class="hud-btn hud-btn-accent" id="btn-menu">Oficina</button>
+        <button type="button" class="hud-btn hud-btn-accent" id="btn-open-garage">Oficina</button>
       </div>
     </header>
 
@@ -34,57 +32,73 @@
       <!-- Menu Inicial -->
       <div id="start-overlay" class="overlay-screen">
         <div class="start-card">
-          <span class="tag-pill">ETAPA 1 • CIDADE 2D &amp; DIREÇÃO</span>
+          <span class="tag-pill">GARAGEM • MAPA RÁPIDO • ARRANCADA</span>
           <h1>BR GARAGE 2D</h1>
           <p class="start-sub">
-            Dirija pela cidade, visite a oficina e a concessionária, prepare seu carro e salve seu progresso no Safari.
+            Abra o mapa e vá direto para a garagem, oficina, loja de usados ou pista de arrancada. Monte seu projeto e acelere.
           </p>
           <div class="start-actions">
-            <button type="button" class="btn-primary" id="btn-start">Jogar</button>
+            <button type="button" class="btn-primary" id="btn-start">Entrar no Jogo</button>
             <button type="button" class="btn-secondary" id="btn-reset">Novo Save</button>
           </div>
-          <div class="start-hint">Gire o iPhone na horizontal para aproveitar melhor a pista e os controles touch.</div>
+          <div class="start-hint">Use o iPhone na horizontal para melhor visão do carro, pista e controles.</div>
         </div>
       </div>
 
-      <!-- Controles de Direção Touch na Tela -->
-      <div id="drive-controls" class="drive-controls hud-hidden">
-        <div class="drive-group">
-          <button type="button" class="ctrl-btn ctrl-gear" id="btn-gear-down">Marcha -</button>
-          <div class="gear-readout" id="gear-readout">1ª</div>
-          <button type="button" class="ctrl-btn ctrl-gear" id="btn-gear-up">Marcha +</button>
-          <button type="button" class="ctrl-btn ctrl-reverse" id="btn-gear-rev">Ré</button>
+      <!-- Painel de Mapa Rápido (Ir direto ao local) -->
+      <section id="map-modal" class="map-modal hidden">
+        <div class="map-card">
+          <div class="map-header">
+            <div>
+              <h2>Mapa da Região</h2>
+              <p>Toque em um local para ir direto até ele</p>
+            </div>
+            <button type="button" class="drawer-close" id="btn-close-map">✕</button>
+          </div>
+          <div class="map-grid" id="map-spots-grid"></div>
         </div>
+      </section>
 
-        <div class="drive-group drive-actions">
-          <button type="button" class="ctrl-btn ctrl-enter" id="btn-enter-spot">Entrar Local</button>
-          <button type="button" class="ctrl-btn ctrl-brake" id="btn-brake">Freio</button>
-          <button type="button" class="ctrl-btn ctrl-gas" id="btn-gas">Acelerar</button>
+      <!-- Controles da Pista de Arrancada -->
+      <div id="drag-dock" class="drag-dock hud-hidden">
+        <div class="drag-info" id="drag-info">Evento 201m • Pronto para largar</div>
+        <div class="drag-actions">
+          <button type="button" class="ctrl-btn ctrl-gas" id="btn-drag-launch">Largar / Acelerar</button>
+          <button type="button" class="ctrl-btn ctrl-gear" id="btn-drag-shift">Subir Marcha</button>
+          <button type="button" class="ctrl-btn ctrl-secondary" id="btn-drag-retry">Reiniciar Pista</button>
         </div>
       </div>
 
-      <!-- Gaveta de Oficina, Concessionária, Inventário e Ficha -->
+      <!-- Controles da Garagem / Teste -->
+      <div id="garage-dock" class="garage-dock hud-hidden">
+        <button type="button" class="ctrl-btn" id="btn-engine-toggle">Ligar Motor</button>
+        <button type="button" class="ctrl-btn" id="btn-rev-once">Dar Corte / Acelerar</button>
+        <button type="button" class="ctrl-btn ctrl-map-inline" id="btn-dock-map">Abrir Mapa</button>
+        <button type="button" class="ctrl-btn ctrl-gas" id="btn-dock-workshop">Oficina &amp; Carros</button>
+      </div>
+
+      <!-- Gaveta Lateral de Oficina, Carros, Inventário e Ficha -->
       <aside id="game-drawer" class="drawer hidden">
         <div class="drawer-header">
           <div class="drawer-tabs">
             <button type="button" class="drawer-tab active" data-tab="pecas">Peças</button>
-            <button type="button" class="drawer-tab" data-tab="concessionaria">Usados</button>
+            <button type="button" class="drawer-tab" data-tab="carros">Carros</button>
             <button type="button" class="drawer-tab" data-tab="inventario">Inventário</button>
-            <button type="button" class="drawer-tab" data-tab="ficha">Ficha / Save</button>
+            <button type="button" class="drawer-tab" data-tab="ficha">Ficha</button>
           </div>
           <button type="button" class="drawer-close" id="btn-close-drawer" aria-label="Fechar">✕</button>
         </div>
 
-        <div class="drawer-msg" id="drawer-msg">Dirija até um local ou use as abas para preparar e trocar de carro.</div>
+        <div class="drawer-msg" id="drawer-msg">Prepare seu carro, troque de veículo ou vá ao mapa para correr.</div>
 
         <div id="tab-pecas" class="drawer-panel active"></div>
-        <div id="tab-concessionaria" class="drawer-panel"></div>
+        <div id="tab-carros" class="drawer-panel"></div>
         <div id="tab-inventario" class="drawer-panel"></div>
         <div id="tab-ficha" class="drawer-panel"></div>
       </aside>
     </main>
   </div>
 
-  <script src="script.js?v=301"></script>
+  <script src="script.js?v=400"></script>
 </body>
 </html>
