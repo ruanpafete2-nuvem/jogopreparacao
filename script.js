@@ -1,329 +1,198 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
+const STORAGE_KEY = "prep_auto_2d_save_v1";
+
+const CATALOGO_PECAS = [
+  {
+    id: "escape_4x1",
+    nome: "Coletor 4x1 + Abafador",
+    descricao: "Melhora a evacuação dos gases do motor AP 1.8.",
+    ganhoTexto: "+8 cv e +1,4 kgfm",
+    preco: 2200,
+    potencia: 8,
+    torque: 1.4,
+    visual: "escape"
+  },
+  {
+    id: "comando_276",
+    nome: "Comando Esportivo 276°",
+    descricao: "Aumenta o tempo de abertura das válvulas em médias e altas rotações.",
+    ganhoTexto: "+14 cv e +1,8 kgfm",
+    preco: 3400,
+    potencia: 14,
+    torque: 1.8,
+    visual: null
+  },
+  {
+    id: "kit_turbo_08",
+    nome: "Kit Turbo + Intercooler (0,8 bar)",
+    descricao: "Pressurização de admissão com resfriamento do ar.",
+    ganhoTexto: "+58 cv e +9,5 kgfm",
+    preco: 8500,
+    potencia: 58,
+    torque: 9.5,
+    visual: "intercooler",
+    turbo: true
+  },
+  {
+    id: "rodas_liga_15",
+    nome: "Rodas Liga Leve 15\" Esportivas",
+    descricao: "Conjunto mais leve e visual de rua acertado.",
+    ganhoTexto: "+3 cv e +0,5 kgfm",
+    preco: 3100,
+    potencia: 3,
+    torque: 0.5,
+    visual: "rodas"
+  }
+];
+
+function criarEstadoPadrao() {
+  return {
+    telaAtual: "inicial",
+    dinheiro: 25000,
+    carro: {
+      nome: "VW Gol Quadrado (1988)",
+      motor: "AP 1.8",
+      potenciaBase: 92,
+      torqueBase: 15.2,
+      pecasInstaladas: []
+    }
+  };
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #0b0e14;
-  color: #f3f5f8;
-  min-height: 100dvh;
+let estado = carregarEstado();
+
+function carregarEstado() {
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (!salvo) return criarEstadoPadrao();
+    const parsed = JSON.parse(salvo);
+    const padrao = criarEstadoPadrao();
+    return {
+      ...padrao,
+      ...parsed,
+      carro: {
+        ...padrao.carro,
+        ...(parsed.carro || {}),
+        pecasInstaladas: Array.isArray(parsed.carro?.pecasInstaladas)
+          ? parsed.carro.pecasInstaladas
+          : []
+      }
+    };
+  } catch (e) {
+    return criarEstadoPadrao();
+  }
 }
 
-#app {
-  max-width: 820px;
-  margin: 0 auto;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+function salvarEstado() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+  } catch (e) {
+    console.warn("Não foi possível salvar no localStorage:", e);
+  }
 }
 
-.topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  background-color: #131822;
-  border-bottom: 1px solid #232c3d;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+function formatarMoeda(valor) {
+  return valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 0
+  });
 }
 
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+function calcularDesempenho() {
+  let potencia = estado.carro.potenciaBase;
+  let torque = estado.carro.torqueBase;
+  let temTurbo = false;
+
+  for (const id of estado.carro.pecasInstaladas) {
+    const peca = CATALOGO_PECAS.find((item) => item.id === id);
+    if (peca) {
+      potencia += peca.potencia;
+      torque += peca.torque;
+      if (peca.turbo) temTurbo = true;
+    }
+  }
+
+  return {
+    potencia,
+    torque: Number(torque.toFixed(1)),
+    temTurbo
+  };
 }
 
-.badge {
-  background-color: #ef4444;
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 3px 7px;
-  border-radius: 6px;
+function alternarPeca(idPeca) {
+  const peca = CATALOGO_PECAS.find((item) => item.id === idPeca);
+  if (!peca) return;
+
+  const indice = estado.carro.pecasInstaladas.indexOf(idPeca);
+  const jaInstalada = indice !== -1;
+
+  if (jaInstalada) {
+    estado.carro.pecasInstaladas.splice(indice, 1);
+    estado.dinheiro += peca.preco;
+  } else {
+    if (estado.dinheiro < peca.preco) return;
+    estado.dinheiro -= peca.preco;
+    estado.carro.pecasInstaladas.push(idPeca);
+  }
+
+  salvarEstado();
+  renderizar();
 }
 
-.topo h1 {
-  font-size: 1rem;
-  font-weight: 700;
+function mudarTela(nomeTela) {
+  estado.telaAtual = nomeTela;
+  salvarEstado();
+  renderizar();
 }
 
-.topo-acoes {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+function resetarJogo() {
+  estado = criarEstadoPadrao();
+  salvarEstado();
+  renderizar();
 }
 
-.saldo {
-  background-color: #12261e;
-  border: 1px solid #1f4d3a;
-  color: #34d399;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  white-space: nowrap;
+function atualizarVisualCarro(desempenho) {
+  const instaladas = estado.carro.pecasInstaladas;
+
+  const escapeEl = document.getElementById("layer-escape");
+  if (escapeEl) {
+    escapeEl.classList.toggle("oculta", !instaladas.includes("escape_4x1"));
+  }
+
+  const intercoolerEl = document.getElementById("layer-intercooler");
+  if (intercoolerEl) {
+    intercoolerEl.classList.toggle("oculta", !instaladas.includes("kit_turbo_08"));
+  }
+
+  const rodasEsportivas = instaladas.includes("rodas_liga_15");
+  document.querySelectorAll(".aro-roda").forEach((aro) => {
+    aro.setAttribute("fill", rodasEsportivas ? "#f8fafc" : "#94a3b8");
+    aro.setAttribute("stroke", rodasEsportivas ? "#ef4444" : "none");
+    aro.setAttribute("stroke-width", rodasEsportivas ? "2.5" : "0");
+  });
+
+  const statusPill = document.getElementById("status-aspiracao");
+  if (statusPill) {
+    statusPill.textContent = desempenho.temTurbo ? "Turbo Alimentado" : "Aspirado";
+    statusPill.classList.toggle("turbo", desempenho.temTurbo);
+  }
 }
 
-.btn-ghost {
-  background-color: #1d2533;
-  color: #e2e8f0;
-  border: 1px solid #2f3b52;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+function renderizarPecas() {
+  const container = document.getElementById("lista-pecas");
+  if (!container) return;
 
-.tela {
-  display: none;
-  padding: 16px;
-  flex: 1;
-}
+  container.innerHTML = "";
 
-.tela.ativa {
-  display: block;
-}
+  CATALOGO_PECAS.forEach((peca) => {
+    const instalada = estado.carro.pecasInstaladas.includes(peca.id);
+    const podeComprar = estado.dinheiro >= peca.preco;
 
-.hero-card {
-  margin-top: 12px;
-  background: linear-gradient(160deg, #161c28 0%, #10141d 100%);
-  border: 1px solid #253044;
-  border-radius: 16px;
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
+    const item = document.createElement("div");
+    item.className = "peca-item";
 
-.tag-estilo {
-  color: #f87171;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.hero-card h2 {
-  font-size: 1.55rem;
-  line-height: 1.2;
-}
-
-.descricao {
-  color: #9aa7bd;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.btn-primario {
-  margin-top: 6px;
-  background-color: #ef4444;
-  color: #ffffff;
-  border: none;
-  border-radius: 12px;
-  padding: 14px 18px;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  width: 100%;
-}
-
-.btn-primario:active {
-  transform: scale(0.99);
-  background-color: #dc2626;
-}
-
-.painel-carro {
-  background-color: #131822;
-  border: 1px solid #232c3d;
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.carro-cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.subtitulo {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #94a3b8;
-  letter-spacing: 0.05em;
-}
-
-.carro-cabecalho h2 {
-  font-size: 1.15rem;
-  margin-top: 2px;
-}
-
-.pill {
-  background-color: #1e293b;
-  color: #e2e8f0;
-  border: 1px solid #334155;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.pill.turbo {
-  background-color: #3b1419;
-  border-color: #ef4444;
-  color: #fca5a5;
-}
-
-.cenario-2d {
-  background: linear-gradient(180deg, #0f1520 0%, #172030 78%, #181d26 78%, #181d26 100%);
-  border: 1px solid #263248;
-  border-radius: 12px;
-  overflow: hidden;
-  padding: 8px 4px 0;
-}
-
-.gol-ilustracao {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.peca-visual.oculta {
-  display: none;
-}
-
-.telemetria {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.stat-box {
-  background-color: #0e121a;
-  border: 1px solid #222b3c;
-  border-radius: 10px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stat-label {
-  font-size: 0.72rem;
-  color: #94a3b8;
-}
-
-.stat-valor {
-  font-size: 0.98rem;
-  font-weight: 800;
-}
-
-.destaque-verde {
-  color: #34d399;
-}
-
-.preparacao-card {
-  background-color: #131822;
-  border: 1px solid #232c3d;
-  border-radius: 16px;
-  padding: 16px;
-}
-
-.secao-topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.secao-topo h3 {
-  font-size: 1.05rem;
-}
-
-.btn-secundario {
-  background-color: #1d2533;
-  color: #cbd5e1;
-  border: 1px solid #2f3b52;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.dica-pecas {
-  color: #94a3b8;
-  font-size: 0.85rem;
-  margin-bottom: 14px;
-}
-
-.lista-pecas {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.peca-item {
-  background-color: #0e121a;
-  border: 1px solid #222b3c;
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.peca-info h4 {
-  font-size: 0.95rem;
-  margin-bottom: 3px;
-}
-
-.peca-info p {
-  font-size: 0.78rem;
-  color: #94a3b8;
-}
-
-.peca-ganho {
-  color: #38bdf8;
-  font-size: 0.76rem;
-  font-weight: 700;
-  margin-top: 4px;
-  display: inline-block;
-}
-
-.btn-peca {
-  min-width: 112px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: none;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.btn-peca.instalar {
-  background-color: #2563eb;
-  color: #ffffff;
-}
-
-.btn-peca.remover {
-  background-color: #334155;
-  color: #f8fafc;
-}
-
-.btn-peca:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+    const info = document.createElement("div");
+    info.className = "peca-info";
+    info.innerHTML = `
+      <h4>${peca.nome}</h4>
+      <p>${
