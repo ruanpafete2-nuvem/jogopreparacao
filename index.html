@@ -2,150 +2,75 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GARAGEM BR 2D • Simulador de Preparação</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AP Garage 2D — V1</title>
+  <link rel="stylesheet" href="style.css?v=100" />
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-badge">BR 2D</span>
-        <div>
-          <h1>GARAGEM &amp; PREPARAÇÃO</h1>
-          <small id="status-carro-topo">Sem carro selecionado</small>
-        </div>
+  <div id="game-shell">
+    <!-- HUD Superior Compacto -->
+    <header id="hud-top" class="hud-hidden">
+      <div class="hud-left">
+        <span class="hud-car-name" id="hud-car-name">VW Gol CL 1988</span>
+        <span class="hud-car-spec" id="hud-car-spec">AP 1.6 • 83 cv • 910 kg</span>
       </div>
-      <div class="hud-direita">
-        <span class="dinheiro-badge" id="hud-dinheiro">R$ 32.000</span>
+      <div class="hud-right">
+        <div class="hud-money" id="hud-money">R$ 15.000</div>
+        <button type="button" class="hud-btn" id="btn-hud-save" title="Salvar">Save</button>
+        <button type="button" class="hud-btn hud-btn-accent" id="btn-hud-menu">Oficina</button>
       </div>
     </header>
 
-    <nav class="nav-tabs" id="nav-tabs">
-      <button type="button" class="tab-btn active" data-aba="loja">Classificados</button>
-      <button type="button" class="tab-btn" data-aba="garagem">Garagem</button>
-      <button type="button" class="tab-btn" data-aba="oficina">Oficina &amp; Acerto</button>
-      <button type="button" class="tab-btn" data-aba="pista">Dyno &amp; Pista</button>
-    </nav>
+    <!-- Cena Principal em Canvas 2D -->
+    <main id="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
 
-    <div id="toast-msg" class="toast oculto"></div>
-
-    <!-- ABA 1: CLASSIFICADOS / LOJA DE CARROS USADOS -->
-    <section id="aba-loja" class="aba ativa">
-      <div class="card">
-        <div class="card-topo">
-          <div>
-            <span class="kicker">CLASSIFICADOS DE USADOS</span>
-            <h2>Escolha seu projeto</h2>
+      <!-- Menu Inicial Sobreposto à Cena -->
+      <div id="start-overlay" class="overlay-screen">
+        <div class="start-card">
+          <span class="tag-pill">V1 • GARAGEM LATERAL 2D</span>
+          <h1>AP GARAGE 2D</h1>
+          <p class="start-sub">
+            Entre na garagem, prepare seu Volkswagen Gol quadrado com motor AP, gerencie seu dinheiro e seu inventário de peças.
+          </p>
+          <div class="start-actions">
+            <button type="button" class="btn-primary" id="btn-start-game">Entrar na Garagem</button>
+            <button type="button" class="btn-secondary" id="btn-reset-save">Novo Save / Resetar</button>
           </div>
-          <button type="button" id="btn-reset-geral" class="btn-mini">Resetar Save</button>
-        </div>
-        <p class="subtexto">
-          Compre seu primeiro carro com o dinheiro inicial. Cada modelo tem motor real, peso, tração e limite mecânico próprios.
-        </p>
-        <div id="lista-carros-loja" class="grid-carros"></div>
-      </div>
-    </section>
-
-    <!-- ABA 2: GARAGEM (VISUAL 2D REALISTA + PINTURA + TELEMETRIA) -->
-    <section id="aba-garagem" class="aba">
-      <div id="sem-carro-garagem" class="card vazio-card">
-        <h3>Sua garagem está vazia</h3>
-        <p>Vá até a aba <strong>Classificados</strong> e compre seu primeiro carro para começar a preparar.</p>
-        <button type="button" class="btn btn-vermelho" id="btn-ir-loja">Ver Carros à Venda</button>
-      </div>
-
-      <div id="conteudo-garagem" class="oculto">
-        <div class="card">
-          <div class="card-topo">
-            <div>
-              <span class="kicker" id="garagem-categoria">PROJETO ATUAL</span>
-              <h2 id="garagem-modelo">VW Gol Quadrado 1.8</h2>
-            </div>
-            <span class="pill-motor" id="garagem-motor-tag">AP 1.8 • Aspirado</span>
-          </div>
-
-          <!-- Palco 2D Animado -->
-          <div class="palco-container">
-            <canvas id="canvas-carro" width="840" height="340"></canvas>
-            <div class="controles-visual">
-              <button type="button" id="btn-ligar-motor" class="btn-chip">Ligar Motor</button>
-              <button type="button" id="btn-acelerar-parado" class="btn-chip">Dar Corte / Acelerar</button>
-            </div>
-          </div>
-
-          <!-- Telemetria em tempo real -->
-          <div class="telemetria-grid">
-            <div class="tele-item">
-              <span>Potência</span>
-              <strong id="tele-cv" class="verde">92 cv</strong>
-            </div>
-            <div class="tele-item">
-              <span>Torque</span>
-              <strong id="tele-torque">15,2 kgfm</strong>
-            </div>
-            <div class="tele-item">
-              <span>Pressão Turbo</span>
-              <strong id="tele-pressao">0,0 bar</strong>
-            </div>
-            <div class="tele-item">
-              <span>Mistura (Sonda)</span>
-              <strong id="tele-sonda">0,90 λ</strong>
-            </div>
-            <div class="tele-item">
-              <span>Temperatura</span>
-              <strong id="tele-temp">88 °C</strong>
-            </div>
-            <div class="tele-item">
-              <span>Saúde Motor</span>
-              <strong id="tele-saude">100%</strong>
-            </div>
-          </div>
-
-          <!-- Pintura & Estética rápida -->
-          <div class="estetica-bar">
-            <span class="label-cor">Cor da Carroceria:</span>
-            <div class="cores-lista" id="paleta-cores"></div>
-          </div>
-
-          <div class="acoes-duplas">
-            <button type="button" id="btn-garagem-oficina" class="btn btn-vermelho">Preparar Motor &amp; Peças</button>
-            <button type="button" id="btn-garagem-pista" class="btn btn-azul">Testar no Dyno / Pista</button>
-          </div>
+          <div class="start-hint">Toque no carro, na bancada ou no botão <strong>Oficina</strong> para interagir.</div>
         </div>
       </div>
-    </section>
 
-    <!-- ABA 3: OFICINA, PEÇAS REAIS E ACERTO -->
-    <section id="aba-oficina" class="aba">
-      <div id="sem-carro-oficina" class="card vazio-card">
-        <h3>Nenhum carro no elevador</h3>
-        <p>Compre um carro nos Classificados para abrir a oficina de preparação.</p>
+      <!-- Barra de Ações Rápidas na Garagem -->
+      <div id="garage-dock" class="dock-bar hud-hidden">
+        <button type="button" class="dock-btn" id="btn-toggle-engine">Ligar Motor</button>
+        <button type="button" class="dock-btn" id="btn-rev-engine">Acelerar</button>
+        <button type="button" class="dock-btn dock-btn-primary" id="btn-open-workshop">Oficina &amp; Peças</button>
+        <button type="button" class="dock-btn" id="btn-open-status">Ficha / Save</button>
       </div>
 
-      <div id="conteudo-oficina" class="oculto">
-        <!-- Painel de Acerto (Combustível, Pressão e Injeção) -->
-        <div class="card mb-14">
-          <div class="card-topo">
-            <div>
-              <span class="kicker">ACERTO &amp; INJEÇÃO</span>
-              <h2>Mapa de Pressão e Combustível</h2>
-            </div>
-            <span id="status-acerto-badge" class="pill-motor">Acerto Seguro</span>
+      <!-- Gaveta Compacta da Oficina / Inventário / Ficha -->
+      <aside id="workshop-drawer" class="drawer hidden">
+        <div class="drawer-header">
+          <div class="drawer-tabs">
+            <button type="button" class="drawer-tab active" data-tab="loja">Comprar Peças</button>
+            <button type="button" class="drawer-tab" data-tab="inventario">Inventário &amp; Carro</button>
+            <button type="button" class="drawer-tab" data-tab="ficha">Carro &amp; Save</button>
           </div>
+          <button type="button" class="drawer-close" id="btn-close-drawer" aria-label="Fechar">✕</button>
+        </div>
 
-          <div class="acerto-controles">
-            <div class="controle-linha">
-              <label for="select-combustivel">Combustível no Tanque:</label>
-              <select id="select-combustivel" class="select-input">
-                <option value="gasolina">Gasolina Comum / Podium</option>
-                <option value="etanol">Etanol (Álcool)</option>
-              </select>
-            </div>
+        <div class="drawer-feedback" id="drawer-feedback">Selecione uma peça para ver compatibilidade e efeitos.</div>
 
-            <div class="controle-linha">
-              <div class="linha-topo">
-                <label for="range-pressao">Pressão de Turbo (Wastegate / Booster):</label>
-                <strong id="label-pressao-alvo">0,0 bar</strong>
-              </div>
-              <input type="range" id="range-pressao"
+        <div id="tab-loja" class="drawer-panel active"></div>
+        <div id="tab-inventario" class="drawer-panel"></div>
+        <div id="tab-ficha" class="drawer-panel"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="script.js?v=100"></script>
+</body>
+</html>
