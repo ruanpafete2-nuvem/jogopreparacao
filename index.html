@@ -3,297 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GARAGEM 2D • Preparação Automotiva</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <title>GARAGEM BR 2D • Simulador de Preparação</title>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div id="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-tag">2D</span>
+        <span class="brand-badge">BR 2D</span>
         <div>
-          <h1>GARAGEM 2D</h1>
-          <small id="subtitulo-topo">Simulador de Preparação</small>
+          <h1>GARAGEM &amp; PREPARAÇÃO</h1>
+          <small id="status-carro-topo">Sem carro selecionado</small>
         </div>
       </div>
-      <div class="topbar-right">
-        <div class="money-pill" id="hud-dinheiro">R$ 25.000</div>
+      <div class="hud-direita">
+        <span class="dinheiro-badge" id="hud-dinheiro">R$ 32.000</span>
       </div>
     </header>
 
-    <nav class="main-nav" id="main-nav">
-      <button type="button" class="nav-btn active" data-tela="inicio">Início</button>
-      <button type="button" class="nav-btn" data-tela="garagem">Garagem</button>
-      <button type="button" class="nav-btn" data-tela="oficina">Preparar</button>
-      <button type="button" class="nav-btn" data-tela="dinamometro">Dyno &amp; Venda</button>
+    <nav class="nav-tabs" id="nav-tabs">
+      <button type="button" class="tab-btn active" data-aba="loja">Classificados</button>
+      <button type="button" class="tab-btn" data-aba="garagem">Garagem</button>
+      <button type="button" class="tab-btn" data-aba="oficina">Oficina &amp; Acerto</button>
+      <button type="button" class="tab-btn" data-aba="pista">Dyno &amp; Pista</button>
     </nav>
 
-    <div id="alerta-sistema" class="alerta-sistema oculto"></div>
+    <div id="toast-msg" class="toast oculto"></div>
 
-    <!-- TELA 1: INÍCIO -->
-    <section id="tela-inicio" class="tela ativa">
-      <div class="banner-inicio">
-        <span class="kicker">ESTILO OFICINA &amp; PREPARAÇÃO</span>
-        <h2>Monte, prepare e acerte seu projeto</h2>
-        <p>
-          Comece com um VW Gol Quadrado na garagem, instale peças reais de preparação,
-          puxe no dinamômetro, ganhe grana com testes/vendas e evolua o carro.
-        </p>
-        <div class="acoes-inicio">
-          <button type="button" id="btn-comecar-jogo" class="btn btn-vermelho btn-lg">
-            Jogar / Abrir Garagem
-          </button>
-          <button type="button" id="btn-reset-save" class="btn btn-escuro">
-            Resetar Save
-          </button>
-        </div>
-      </div>
-
-      <div class="grid-resumo-inicio">
-        <div class="card-info">
-          <h3>Cenário &amp; Arte 2D</h3>
-          <p>
-            Vista lateral do veículo em cenário de oficina/pista com camadas prontas para você
-            inserir suas próprias artes em <code>assets/carros/</code>, <code>assets/pecas/</code> e <code>assets/cenarios/</code>.
-          </p>
-        </div>
-        <div class="card-info">
-          <h3>Mecânica &amp; Acerto</h3>
-          <p>
-            Escapamento, comando esportivo, kit turbo com intercooler, rodas, acerto de pressão e puxada no dinamômetro.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TELA 2: GARAGEM -->
-    <section id="tela-garagem" class="tela">
-      <div class="painel-visual">
-        <div class="painel-topo">
+    <!-- ABA 1: CLASSIFICADOS / LOJA DE CARROS USADOS -->
+    <section id="aba-loja" class="aba ativa">
+      <div class="card">
+        <div class="card-topo">
           <div>
-            <span class="label-mini">VEÍCULO NA GARAGEM</span>
-            <h2 id="garagem-nome-carro">VW Gol Quadrado (1988)</h2>
+            <span class="kicker">CLASSIFICADOS DE USADOS</span>
+            <h2>Escolha seu projeto</h2>
           </div>
-          <span id="garagem-badge-acerto" class="badge-acerto">AP 1.8 • Aspirado</span>
+          <button type="button" id="btn-reset-geral" class="btn-mini">Resetar Save</button>
         </div>
-
-        <div class="palco-2d" id="palco-garagem">
-          <!-- Imagem opcional de cenário em assets/cenarios/garagem.png -->
-          <img id="img-cenario-custom" class="img-camada oculto" alt="Cenário da garagem" />
-
-          <!-- Cenário vetorial de oficina/galpão (funciona mesmo sem imagem) -->
-          <svg viewBox="0 0 800 320" class="cenario-svg" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="paredeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#151b26" />
-                <stop offset="100%" stop-color="#0d1118" />
-              </linearGradient>
-              <linearGradient id="chaoGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1e2533" />
-                <stop offset="100%" stop-color="#12161f" />
-              </linearGradient>
-            </defs>
-
-            <!-- Parede da oficina -->
-            <rect x="0" y="0" width="800" height="245" fill="url(#paredeGrad)" />
-            <!-- Faixa de parede industrial -->
-            <rect x="0" y="175" width="800" height="70" fill="#18202e" />
-            <line x1="0" y1="175" x2="800" y2="175" stroke="#2c384d" stroke-width="2" />
-
-            <!-- Janelas de oficina ao fundo -->
-            <g opacity="0.55">
-              <rect x="65" y="42" width="120" height="76" rx="4" fill="#0b1019" stroke="#2b374d" stroke-width="2" />
-              <line x1="125" y1="42" x2="125" y2="118" stroke="#2b374d" stroke-width="2" />
-              <line x1="65" y1="80" x2="185" y2="80" stroke="#2b374d" stroke-width="2" />
-
-              <rect x="220" y="42" width="120" height="76" rx="4" fill="#0b1019" stroke="#2b374d" stroke-width="2" />
-              <line x1="280" y1="42" x2="280" y2="118" stroke="#2b374d" stroke-width="2" />
-              <line x1="220" y1="80" x2="340" y2="80" stroke="#2b374d" stroke-width="2" />
-            </g>
-
-            <!-- Bancada de ferramentas à esquerda -->
-            <g transform="translate(42, 165)">
-              <rect x="0" y="28" width="135" height="52" rx="4" fill="#232c3d" stroke="#36435c" stroke-width="2" />
-              <rect x="-4" y="22" width="143" height="8" rx="2" fill="#475569" />
-              <rect x="14" y="40" width="48" height="12" rx="2" fill="#171e2b" />
-              <rect x="72" y="40" width="48" height="12" rx="2" fill="#171e2b" />
-              <rect x="14" y="58" width="106" height="12" rx="2" fill="#171e2b" />
-            </g>
-
-            <!-- Piso da garagem -->
-            <rect x="0" y="245" width="800" height="75" fill="url(#chaoGrad)" />
-            <line x1="0" y1="245" x2="800" y2="245" stroke="#3b4963" stroke-width="3" />
-            <!-- Faixa de demarcação no piso -->
-            <line x1="140" y1="276" x2="660" y2="276" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="22 14" />
-          </svg>
-
-          <!-- Imagem opcional do carro em assets/carros/gol-quadrado.png -->
-          <img id="img-carro-custom" class="img-carro-custom oculto" alt="VW Gol Quadrado" />
-
-          <!-- Carro 2D lateral ilustrado (SVGs separados para fácil troca/evolução) -->
-          <svg id="svg-carro-2d" viewBox="0 0 800 320" class="carro-svg">
-            <!-- Sombra sob o carro -->
-            <ellipse cx="415" cy="256" rx="225" ry="11" fill="rgba(0,0,0,0.65)" />
-
-            <!-- Grupo transformável para altura de suspensão -->
-            <g id="grupo-suspensao" transform="translate(0, 0)">
-              <!-- Escape esportivo (aparece quando instalado) -->
-              <g id="peca-vis-escape" class="oculto">
-                <path d="M 215 224 L 165 224 L 158 214" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-                <ellipse cx="157" cy="214" rx="4" ry="6" fill="#e2e8f0" />
-              </g>
-
-              <!-- Carroceria do VW Gol Quadrado (vista lateral) -->
-              <g id="peca-vis-carroceria">
-                <path
-                  d="M 195 190 L 204 152 L 325 147 L 382 88 L 578 88 L 638 147 L 676 156 L 680 192 L 664 222 L 198 222 Z"
-                  fill="#dc2626"
-                  stroke="#7f1d1d"
-                  stroke-width="3.5"
-                  stroke-linejoin="round"
-                />
-                <!-- Vinco / friso lateral -->
-                <rect x="200" y="191" width="476" height="8" rx="2" fill="#1e293b" />
-
-                <!-- Janelas -->
-                <polygon points="388,97 472,97 472,144 342,144" fill="#0f172a" stroke="#64748b" stroke-width="2.5" />
-                <polygon points="484,97 572,97 620,144 484,144" fill="#0f172a" stroke="#64748b" stroke-width="2.5" />
-
-                <!-- Reflexo nos vidros -->
-                <line x1="404" y1="102" x2="368" y2="139" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="5" />
-                <line x1="500" y1="102" x2="472" y2="139" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="5" />
-
-                <!-- Coluna B e maçaneta -->
-                <line x1="478" y1="93" x2="478" y2="218" stroke="#7f1d1d" stroke-width="4.5" />
-                <rect x="442" y="156" width="22" height="6" rx="2" fill="#cbd5e1" />
-                <rect x="502" y="156" width="22" height="6" rx="2" fill="#cbd5e1" />
-
-                <!-- Retrovisor -->
-                <path d="M 578 145 L 594 141 L 596 149 L 580 151 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" />
-
-                <!-- Farol dianteiro e lanterna traseira -->
-                <rect x="652" y="162" width="22" height="15" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-                <rect x="198" y="160" width="14" height="20" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
-
-                <!-- Para-choques -->
-                <rect x="670" y="196" width="16" height="20" rx="3" fill="#334155" />
-                <rect x="184" y="196" width="16" height="20" rx="3" fill="#334155" />
-              </g>
-
-              <!-- Intercooler frontal (aparece quando instalado) -->
-              <g id="peca-vis-intercooler" class="oculto">
-                <rect x="678" y="178" width="14" height="30" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
-                <line x1="681" y1="183" x2="689" y2="183" stroke="#64748b" stroke-width="1.5" />
-                <line x1="681" y1="189" x2="689" y2="189" stroke="#64748b" stroke-width="1.5" />
-                <line x1="681" y1="195" x2="689" y2="195" stroke="#64748b" stroke-width="1.5" />
-                <line x1="681" y1="201" x2="689" y2="201" stroke="#64748b" stroke-width="1.5" />
-              </g>
-            </g>
-
-            <!-- Caixas de roda fixas no chassi -->
-            <circle cx="295" cy="222" r="48" fill="#0b0e14" />
-            <circle cx="585" cy="222" r="48" fill="#0b0e14" />
-
-            <!-- Roda traseira -->
-            <g transform="translate(295, 222)">
-              <circle r="41" fill="#1e293b" stroke="#090d16" stroke-width="3.5" />
-              <circle r="25" fill="#cbd5e1" class="roda-aro" />
-              <circle r="8" fill="#334155" />
-              <line x1="-21" y1="0" x2="21" y2="0" stroke="#475569" stroke-width="3.5" />
-              <line x1="0" y1="-21" x2="0" y2="21" stroke="#475569" stroke-width="3.5" />
-            </g>
-
-            <!-- Roda dianteira -->
-            <g transform="translate(585, 222)">
-              <circle r="41" fill="#1e293b" stroke="#090d16" stroke-width="3.5" />
-              <circle r="25" fill="#cbd5e1" class="roda-aro" />
-              <circle r="8" fill="#334155" />
-              <line x1="-21" y1="0" x2="21" y2="0" stroke="#475569" stroke-width="3.5" />
-              <line x1="0" y1="-21" x2="0" y2="21" stroke="#475569" stroke-width="3.5" />
-            </g>
-          </svg>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span>Motor</span>
-            <strong id="garagem-motor">AP 1.8</strong>
-          </div>
-          <div class="stat-card">
-            <span>Potência</span>
-            <strong id="garagem-potencia" class="verde">92 cv</strong>
-          </div>
-          <div class="stat-card">
-            <span>Torque</span>
-            <strong id="garagem-torque">15,2 kgfm</strong>
-          </div>
-          <div class="stat-card">
-            <span>Pressão Turbo</span>
-            <strong id="garagem-pressao">0,0 bar</strong>
-          </div>
-        </div>
-
-        <div class="acoes-garagem">
-          <button type="button" id="btn-ir-oficina" class="btn btn-vermelho">
-            Ir para Preparação
-          </button>
-          <button type="button" id="btn-ir-dyno" class="btn btn-azul">
-            Ir para Dinamômetro
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TELA 3: OFICINA / PREPARAÇÃO -->
-    <section id="tela-oficina" class="tela">
-      <div class="card-secao">
-        <div class="secao-header">
-          <div>
-            <span class="label-mini">LOJA &amp; MONTAGEM</span>
-            <h2>Preparação do Motor &amp; Chassi</h2>
-          </div>
-          <span id="oficina-resumo-pecas" class="chip">0/5 peças</span>
-        </div>
-        <p class="texto-apoio">
-          Toque em <strong>Instalar</strong> para montar a peça no carro ou <strong>Remover</strong> para desmontar e recuperar o valor.
+        <p class="subtexto">
+          Compre seu primeiro carro com o dinheiro inicial. Cada modelo tem motor real, peso, tração e limite mecânico próprios.
         </p>
-        <div id="lista-pecas-oficina" class="lista-pecas"></div>
+        <div id="lista-carros-loja" class="grid-carros"></div>
       </div>
     </section>
 
-    <!-- TELA 4: DINAMÔMETRO E VENDA -->
-    <section id="tela-dinamometro" class="tela">
-      <div class="card-secao">
-        <span class="label-mini">BANCO DE PROVAS</span>
-        <h2>Dinamômetro &amp; Mercado</h2>
-        <p class="texto-apoio">
-          Faça uma puxada no dinamômetro para validar o acerto do carro e ganhar prêmio de acerto/teste, ou avalie o valor do veículo.
-        </p>
+    <!-- ABA 2: GARAGEM (VISUAL 2D REALISTA + PINTURA + TELEMETRIA) -->
+    <section id="aba-garagem" class="aba">
+      <div id="sem-carro-garagem" class="card vazio-card">
+        <h3>Sua garagem está vazia</h3>
+        <p>Vá até a aba <strong>Classificados</strong> e compre seu primeiro carro para começar a preparar.</p>
+        <button type="button" class="btn btn-vermelho" id="btn-ir-loja">Ver Carros à Venda</button>
+      </div>
 
-        <div class="dyno-box">
-          <div class="dyno-leitura">
-            <span>PICO REGISTRADO NO DYNO</span>
-            <strong id="dyno-resultado">Aguardando puxada...</strong>
+      <div id="conteudo-garagem" class="oculto">
+        <div class="card">
+          <div class="card-topo">
+            <div>
+              <span class="kicker" id="garagem-categoria">PROJETO ATUAL</span>
+              <h2 id="garagem-modelo">VW Gol Quadrado 1.8</h2>
+            </div>
+            <span class="pill-motor" id="garagem-motor-tag">AP 1.8 • Aspirado</span>
           </div>
-          <button type="button" id="btn-puxar-dyno" class="btn btn-vermelho btn-lg">
-            Puxar no Dinamômetro (+Prêmio)
-          </button>
-        </div>
 
-        <div class="venda-box">
-          <div>
-            <span class="label-mini">AVALIAÇÃO ATUAL DO VEÍCULO</span>
-            <h3 id="valor-avaliacao-carro">R$ 18.000</h3>
-            <small id="detalhe-avaliacao">Base do carro + valor das peças instaladas</small>
+          <!-- Palco 2D Animado -->
+          <div class="palco-container">
+            <canvas id="canvas-carro" width="840" height="340"></canvas>
+            <div class="controles-visual">
+              <button type="button" id="btn-ligar-motor" class="btn-chip">Ligar Motor</button>
+              <button type="button" id="btn-acelerar-parado" class="btn-chip">Dar Corte / Acelerar</button>
+            </div>
           </div>
-          <button type="button" id="btn-vender-carro" class="btn btn-escuro">
-            Vender &amp; Pegar Novo Gol
-          </button>
+
+          <!-- Telemetria em tempo real -->
+          <div class="telemetria-grid">
+            <div class="tele-item">
+              <span>Potência</span>
+              <strong id="tele-cv" class="verde">92 cv</strong>
+            </div>
+            <div class="tele-item">
+              <span>Torque</span>
+              <strong id="tele-torque">15,2 kgfm</strong>
+            </div>
+            <div class="tele-item">
+              <span>Pressão Turbo</span>
+              <strong id="tele-pressao">0,0 bar</strong>
+            </div>
+            <div class="tele-item">
+              <span>Mistura (Sonda)</span>
+              <strong id="tele-sonda">0,90 λ</strong>
+            </div>
+            <div class="tele-item">
+              <span>Temperatura</span>
+              <strong id="tele-temp">88 °C</strong>
+            </div>
+            <div class="tele-item">
+              <span>Saúde Motor</span>
+              <strong id="tele-saude">100%</strong>
+            </div>
+          </div>
+
+          <!-- Pintura & Estética rápida -->
+          <div class="estetica-bar">
+            <span class="label-cor">Cor da Carroceria:</span>
+            <div class="cores-lista" id="paleta-cores"></div>
+          </div>
+
+          <div class="acoes-duplas">
+            <button type="button" id="btn-garagem-oficina" class="btn btn-vermelho">Preparar Motor &amp; Peças</button>
+            <button type="button" id="btn-garagem-pista" class="btn btn-azul">Testar no Dyno / Pista</button>
+          </div>
         </div>
       </div>
     </section>
-  </div>
 
-  <script src="script.js?v=2"></script>
-</body>
-</html>
+    <!-- ABA 3: OFICINA, PEÇAS REAIS E ACERTO -->
+    <section id="aba-oficina" class="aba">
+      <div id="sem-carro-oficina" class="card vazio-card">
+        <h3>Nenhum carro no elevador</h3>
+        <p>Compre um carro nos Classificados para abrir a oficina de preparação.</p>
+      </div>
+
+      <div id="conteudo-oficina" class="oculto">
+        <!-- Painel de Acerto (Combustível, Pressão e Injeção) -->
+        <div class="card mb-14">
+          <div class="card-topo">
+            <div>
+              <span class="kicker">ACERTO &amp; INJEÇÃO</span>
+              <h2>Mapa de Pressão e Combustível</h2>
+            </div>
+            <span id="status-acerto-badge" class="pill-motor">Acerto Seguro</span>
+          </div>
+
+          <div class="acerto-controles">
+            <div class="controle-linha">
+              <label for="select-combustivel">Combustível no Tanque:</label>
+              <select id="select-combustivel" class="select-input">
+                <option value="gasolina">Gasolina Comum / Podium</option>
+                <option value="etanol">Etanol (Álcool)</option>
+              </select>
+            </div>
+
+            <div class="controle-linha">
+              <div class="linha-topo">
+                <label for="range-pressao">Pressão de Turbo (Wastegate / Booster):</label>
+                <strong id="label-pressao-alvo">0,0 bar</strong>
+              </div>
+              <input type="range" id="range-pressao"
