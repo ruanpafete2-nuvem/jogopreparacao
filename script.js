@@ -1,294 +1,216 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "ap_garage_2d_v2_save";
+  const SAVE_KEY = "br_garage_2d_etapa1_save";
 
-  const CARS_CATALOG = [
+  // Mapa lateral da cidade em metros (0m a 2400m) com estabelecimentos visitáveis
+  const CITY_SPOTS = [
+    { id: "garagem", label: "Garagem do Jogador", xMeters: 120, tab: "ficha", color: "#2ec4b6" },
+    { id: "oficina", label: "Oficina & Preparação", xMeters: 520, tab: "pecas", color: "#e63946" },
+    { id: "concessionaria", label: "Concessionária Usados", xMeters: 980, tab: "concessionaria", color: "#f4a261" },
+    { id: "arrancada", label: "Pista de Arrancada (201m)", xMeters: 1560, tab: null, color: "#38bdf8" }
+  ];
+
+  const CARS = [
     {
-      id: "vw_gol_cl_1988",
+      id: "gol_quadrado_88",
       name: "VW Gol CL 1988",
-      silhouette: "gol",
-      platform: "VW_BX_AP",
-      gearbox: "MQ_5M",
+      style: "quadrado",
+      engine: "AP 1.8",
+      cyl: 4,
+      hp: 92,
+      torque: 15.2,
+      weight: 920,
       drivetrain: "FWD",
-      engineName: "AP 1.8",
-      baseHp: 92,
-      baseTorque: 15.2,
-      baseWeight: 920,
       price: 16000,
-      bodyColor: "#b8292f",
-      cylinders: 4
+      color: "#b8292f"
     },
     {
-      id: "chevette_sl_1986",
+      id: "chevette_86",
       name: "Chevette SL 1986",
-      silhouette: "sedan",
-      platform: "GM_RWD",
-      gearbox: "GM_4M",
+      style: "seda",
+      engine: "OHC 1.6",
+      cyl: 4,
+      hp: 75,
+      torque: 12.6,
+      weight: 910,
       drivetrain: "RWD",
-      engineName: "OHC 1.6",
-      baseHp: 75,
-      baseTorque: 12.6,
-      baseWeight: 910,
-      price: 14000,
-      bodyColor: "#2563eb",
-      cylinders: 4
+      price: 14500,
+      color: "#2563eb"
     },
     {
-      id: "uno_mille_1994",
+      id: "uno_94",
       name: "Fiat Uno Mille 1994",
-      silhouette: "uno",
-      platform: "FIAT_FWD",
-      gearbox: "FIAT_5M",
+      style: "quadrado",
+      engine: "Fire 1.0",
+      cyl: 4,
+      hp: 58,
+      torque: 8.5,
+      weight: 810,
       drivetrain: "FWD",
-      engineName: "Fire 1.0",
-      baseHp: 58,
-      baseTorque: 8.5,
-      baseWeight: 810,
-      price: 11500,
-      bodyColor: "#e2e8f0",
-      cylinders: 4
+      price: 12000,
+      color: "#e2e8f0"
     },
     {
-      id: "corsa_wind_1998",
+      id: "corsa_98",
       name: "Corsa Wind 1.6 1998",
-      silhouette: "hatch",
-      platform: "GM_FWD",
-      gearbox: "GM_F17",
+      style: "hatch",
+      engine: "Família I 1.6",
+      cyl: 4,
+      hp: 92,
+      torque: 13.0,
+      weight: 895,
       drivetrain: "FWD",
-      engineName: "Família I 1.6",
-      baseHp: 92,
-      baseTorque: 13.0,
-      baseWeight: 895,
-      price: 15500,
-      bodyColor: "#64748b",
-      cylinders: 4
+      price: 16500,
+      color: "#64748b"
     },
     {
-      id: "civic_vti_1995",
-      name: "Honda Civic VTi 1995",
-      silhouette: "hatch",
-      platform: "HONDA_B",
-      gearbox: "HONDA_5M",
+      id: "civic_vti_95",
+      name: "Civic VTi 1995",
+      style: "hatch",
+      engine: "B16A2 VTEC",
+      cyl: 4,
+      hp: 160,
+      torque: 15.3,
+      weight: 1080,
       drivetrain: "FWD",
-      engineName: "B16A2 VTEC",
-      baseHp: 160,
-      baseTorque: 15.3,
-      baseWeight: 1080,
       price: 36000,
-      bodyColor: "#1e293b",
-      cylinders: 4
+      color: "#1e293b"
     },
     {
-      id: "opala_41_1984",
+      id: "opala_84",
       name: "Opala Comodoro 4.1 1984",
-      silhouette: "opala",
-      platform: "GM_6CYL",
-      gearbox: "GM_4M",
+      style: "seda",
+      engine: "250-S 6 Cil",
+      cyl: 6,
+      hp: 148,
+      torque: 29.5,
+      weight: 1290,
       drivetrain: "RWD",
-      engineName: "GM 250-S 6Cil",
-      baseHp: 148,
-      baseTorque: 29.5,
-      baseWeight: 1290,
-      price: 32000,
-      bodyColor: "#7f1d1d",
-      cylinders: 6
+      price: 34000,
+      color: "#7f1d1d"
     }
   ];
 
-  const PARTS_CATALOG = [
-    {
-      id: "filtro_conico",
-      name: "Filtro Esportivo Cônico",
-      price: 700,
-      weightDelta: -1.5,
-      hpDelta: 4,
-      torqueDelta: 0.5,
-      compatiblePlatforms: "ALL",
-      visualTag: "filtro",
-      desc: "Melhora a admissão em giro alto."
-    },
-    {
-      id: "escape_dimensionado",
-      name: "Escapamento Dimensionado Esportivo",
-      price: 1900,
-      weightDelta: -6,
-      hpDelta: 9,
-      torqueDelta: 1.5,
-      compatiblePlatforms: "ALL",
-      visualTag: "escape",
-      desc: "Libera o escape e deixa o ronco mais presente."
-    },
-    {
-      id: "comando_276",
-      name: "Comando Esportivo 276°",
-      price: 3100,
-      weightDelta: 0.5,
-      hpDelta: 16,
-      torqueDelta: 2.0,
-      compatiblePlatforms: "ALL",
-      visualTag: "comando",
-      desc: "Sobe mais forte em alta rotação e altera a lenta."
-    },
-    {
-      id: "kit_turbo_07",
-      name: "Kit Turbo .50/.48 + Intercooler",
-      price: 6200,
-      weightDelta: 14,
-      hpDelta: 52,
-      torqueDelta: 8.5,
-      compatiblePlatforms: "ALL",
-      visualTag: "turbo",
-      desc: "Adiciona turbina com assobio e intercooler frontal."
-    },
-    {
-      id: "suspensao_rosca",
-      name: "Suspensão de Rosca Esportiva",
-      price: 2200,
-      weightDelta: -3,
-      hpDelta: 0,
-      torqueDelta: 0,
-      compatiblePlatforms: "ALL",
-      visualTag: "rebaixado",
-      desc: "Rebaixa a altura do carro na cena."
-    },
-    {
-      id: "rodas_esportivas",
-      name: "Rodas Aro 15\" Esportivas",
-      price: 3300,
-      weightDelta: -7,
-      hpDelta: 2,
-      torqueDelta: 0.4,
-      compatiblePlatforms: "ALL",
-      visualTag: "rodas15",
-      desc: "Rodas mais leves com visual esportivo."
-    }
+  const PARTS = [
+    { id: "filtro", name: "Filtro Esportivo Cônico", price: 650, hp: 4, torque: 0.5, weight: -1.5, tag: "filtro", desc: "Melhora a respiração do motor em giros altos." },
+    { id: "escape", name: "Coletor & Escape Esportivo", price: 1850, hp: 9, torque: 1.5, weight: -6, tag: "escape", desc: "Reduz restrição de gases e deixa o som mais encorpado." },
+    { id: "comando", name: "Comando de Válvulas 276°", price: 3100, hp: 16, torque: 2.0, weight: 0.5, tag: "comando", desc: "Aumenta fôlego em alta rotação e altera a lenta." },
+    { id: "turbo", name: "Kit Turbo .50 + Intercooler", price: 6400, hp: 54, torque: 8.8, weight: 14, tag: "turbo", desc: "Pressurização com assobio de turbina e ganho forte de torque." },
+    { id: "rosca", name: "Suspensão de Rosca", price: 2200, hp: 0, torque: 0, weight: -3, tag: "rosca", desc: "Baixa a altura do veículo e firma o comportamento." },
+    { id: "rodas", name: "Rodas Aro 15\" Esportivas", price: 3200, hp: 2, torque: 0.4, weight: -7, tag: "rodas", desc: "Rodas mais leves com visual esportivo." }
   ];
 
-  const SCENES = ["garagem", "estrada", "arrancada"];
-  const SCENE_LABELS = {
-    garagem: "Garagem",
-    estrada: "Estrada",
-    arrancada: "Arrancada"
-  };
-
-  function createDefaultState() {
-    const gol = CARS_CATALOG[0];
+  function createInitialState() {
+    const startCar = CARS[0];
     return {
-      version: 2,
+      version: 1,
       started: false,
-      audioEnabled: true,
-      scene: "garagem",
-      money: 22000,
+      audio: true,
+      money: 25000,
+      worldMeters: 120,
       inventory: [],
       car: {
-        ...gol,
-        installedParts: []
+        ...startCar,
+        installed: []
       },
-      lastSavedAt: null
+      lastSave: null
     };
   }
 
   let state = loadState();
 
-  const runtime = {
-    engineOn: false,
-    rpm: 0,
-    targetRpm: 0,
-    revTimer: 0,
+  const sim = {
+    speedMps: 0, // positivo = frente, negativo = ré
+    gear: 1, // -1 = Ré, 1..5 = Marchas
+    rpm: 950,
     wheelAngle: 0,
-    roadScroll: 0,
-    smokeParticles: [],
-    flameTimer: 0,
-    lastFrame: performance.now(),
-    soundCooldown: 0,
+    pitch: 0, // inclinação visual da suspensão (-1 freio, +1 aceleração)
+    smoke: [],
+    lastTime: performance.now(),
+    soundTimer: 0,
     audioCtx: null,
-    activeDrawerTab: "loja",
-    feedbackText: "Bem-vindo! Escolha peças, troque de carro ou vá para a Arrancada.",
-    // Estado da corrida de arrancada (201m)
-    drag: {
+    activeTab: "pecas",
+    msg: "Use Acelerar / Freio / Marchas para dirigir pela cidade e encoste nos locais.",
+    input: {
+      gas: false,
+      brake: false
+    },
+    dragRun: {
       active: false,
-      countdown: 0,
-      distance: 0,
-      targetMeters: 201,
-      speedKmh: 0,
-      gear: 1,
-      elapsed: 0,
-      rivalDistance: 0,
-      rivalSpeedKmh: 0,
-      resultText: "Pronto para largar (201m)"
+      meters: 0,
+      target: 201,
+      time: 0,
+      bestTime: null
     }
   };
 
   function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return createDefaultState();
+      if (!raw) return createInitialState();
       const parsed = JSON.parse(raw);
-      const def = createDefaultState();
+      const base = createInitialState();
       return {
-        ...def,
+        ...base,
         ...parsed,
         inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
         car: {
-          ...def.car,
+          ...base.car,
           ...(parsed.car || {}),
-          installedParts: Array.isArray(parsed.car?.installedParts) ? parsed.car.installedParts : []
+          installed: Array.isArray(parsed.car?.installed) ? parsed.car.installed : []
         }
       };
     } catch (_) {
-      return createDefaultState();
+      return createInitialState();
     }
   }
 
-  function saveState(showNotice = false) {
-    state.lastSavedAt = new Date().toLocaleTimeString("pt-BR", {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+  function saveGame(notify = false) {
+    state.lastSave = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      if (showNotice) setFeedback(`Jogo salvo às ${state.lastSavedAt}.`);
+      if (notify) setMsg(`Progresso salvo às ${state.lastSave}.`);
     } catch (_) {
-      if (showNotice) setFeedback("Erro ao salvar no navegador.");
+      if (notify) setMsg("Falha ao acessar armazenamento local.");
     }
   }
 
-  function setFeedback(msg) {
-    runtime.feedbackText = msg;
-    const el = document.getElementById("drawer-feedback");
-    if (el) el.textContent = msg;
+  function setMsg(text) {
+    sim.msg = text;
+    const el = document.getElementById("drawer-msg");
+    if (el) el.textContent = text;
   }
 
-  function formatBRL(value) {
-    return Number(value || 0).toLocaleString("pt-BR", {
+  function fmtBRL(val) {
+    return Number(val || 0).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
       maximumFractionDigits: 0
     });
   }
 
-  function computeCarStats(car) {
-    let hp = car.baseHp;
-    let torque = car.baseTorque;
-    let weight = car.baseWeight;
+  function getCarSpecs(car) {
+    let hp = car.hp;
+    let torque = car.torque;
+    let weight = car.weight;
     let lowered = false;
     let sportWheels = false;
     let sportExhaust = false;
-    let hasTurbo = false;
-    let hasCommand = false;
+    let turbo = false;
+    let cam = false;
 
-    for (const partId of car.installedParts) {
-      const part = PARTS_CATALOG.find((p) => p.id === partId);
-      if (!part) continue;
-      hp += part.hpDelta;
-      torque += part.torqueDelta;
-      weight += part.weightDelta;
-      if (part.visualTag === "rebaixado") lowered = true;
-      if (part.visualTag === "rodas15") sportWheels = true;
-      if (part.visualTag === "escape") sportExhaust = true;
-      if (part.visualTag === "turbo") hasTurbo = true;
-      if (part.visualTag === "comando") hasCommand = true;
+    for (const id of car.installed) {
+      const p = PARTS.find((x) => x.id === id);
+      if (!p) continue;
+      hp += p.hp;
+      torque += p.torque;
+      weight += p.weight;
+      if (p.tag === "rosca") lowered = true;
+      if (p.tag === "rodas") sportWheels = true;
+      if (p.tag === "escape") sportExhaust = true;
+      if (p.tag === "turbo") turbo = true;
+      if (p.tag === "comando") cam = true;
     }
 
     return {
@@ -298,349 +220,305 @@
       lowered,
       sportWheels,
       sportExhaust,
-      hasTurbo,
-      hasCommand
+      turbo,
+      cam
     };
   }
 
-  // Síntese de som contínua e reativa em Web Audio API
-  function triggerEngineSound(rpm, withTurbo = false, withPop = false) {
-    if (!state.audioEnabled) return;
+  function getNearbySpot() {
+    let closest = null;
+    let minDist = 65; // metros de tolerância para entrar
+    for (const spot of CITY_SPOTS) {
+      const d = Math.abs(state.worldMeters - spot.xMeters);
+      if (d <= minDist) {
+        minDist = d;
+        closest = spot;
+      }
+    }
+    return closest;
+  }
+
+  function gearLabel(g) {
+    if (g === -1) return "R";
+    return `${g}ª`;
+  }
+
+  function setGear(nextGear) {
+    if (nextGear < -1) nextGear = -1;
+    if (nextGear > 5) nextGear = 5;
+    if (nextGear === 0) nextGear = sim.gear === -1 ? 1 : -1;
+    sim.gear = nextGear;
+    // Pequena queda de RPM na troca de marcha
+    sim.rpm = Math.max(1100, sim.rpm - 1100);
+    renderHUD();
+  }
+
+  function playEngineAudio(rpm, isTurbo, isRevving) {
+    if (!state.audio) return;
     try {
-      if (!runtime.audioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        runtime.audioCtx = new AudioCtx();
+      if (!sim.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        sim.audioCtx = new Ctx();
       }
-      if (runtime.audioCtx.state === "suspended") {
-        runtime.audioCtx.resume();
+      if (sim.audioCtx.state === "suspended") {
+        sim.audioCtx.resume();
       }
-      const now = runtime.audioCtx.currentTime;
-      const cylFactor = state.car.cylinders === 6 ? 0.82 : 1.0;
-      const baseFreq = (28 + (rpm / 7500) * 140) * cylFactor;
+      const now = sim.audioCtx.currentTime;
+      const cylMult = state.car.cyl === 6 ? 0.8 : 1.0;
+      const freq = (26 + (rpm / 7400) * 145) * cylMult;
 
-      const osc = runtime.audioCtx.createOscillator();
-      const sub = runtime.audioCtx.createOscillator();
-      const filter = runtime.audioCtx.createBiquadFilter();
-      const gain = runtime.audioCtx.createGain();
+      const osc1 = sim.audioCtx.createOscillator();
+      const osc2 = sim.audioCtx.createOscillator();
+      const filter = sim.audioCtx.createBiquadFilter();
+      const gain = sim.audioCtx.createGain();
 
-      osc.type = "sawtooth";
-      sub.type = "triangle";
-      osc.frequency.setValueAtTime(baseFreq, now);
-      sub.frequency.setValueAtTime(baseFreq * 0.5, now);
+      osc1.type = "sawtooth";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 0.5, now);
 
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(240 + (rpm / 7500) * 1800, now);
+      filter.frequency.setValueAtTime(220 + (rpm / 7400) * (isRevving ? 2200 : 1500), now);
 
-      const vol = Math.min(0.08, 0.025 + (rpm / 7500) * 0.045);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+      const amp = Math.min(0.085, 0.022 + (rpm / 7400) * 0.05 + (isRevving ? 0.015 : 0));
+      gain.gain.setValueAtTime(amp, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
 
-      osc.connect(filter);
-      sub.connect(filter);
+      osc1.connect(filter);
+      osc2.connect(filter);
       filter.connect(gain);
-      gain.connect(runtime.audioCtx.destination);
+      gain.connect(sim.audioCtx.destination);
 
-      osc.start(now);
-      sub.start(now);
-      osc.stop(now + 0.16);
-      sub.stop(now + 0.16);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.14);
+      osc2.stop(now + 0.14);
 
-      if (withTurbo && rpm > 3600) {
-        const turboOsc = runtime.audioCtx.createOscillator();
-        const turboGain = runtime.audioCtx.createGain();
-        turboOsc.type = "sine";
-        turboOsc.frequency.setValueAtTime(1250 + (rpm / 7500) * 1400, now);
-        turboOsc.frequency.exponentialRampToValueAtTime(680, now + 0.19);
-        turboGain.gain.setValueAtTime(0.022, now);
-        turboGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.19);
-        turboOsc.connect(turboGain);
-        turboGain.connect(runtime.audioCtx.destination);
-        turboOsc.start(now);
-        turboOsc.stop(now + 0.19);
-      }
-
-      if (withPop) {
-        const popOsc = runtime.audioCtx.createOscillator();
-        const popGain = runtime.audioCtx.createGain();
-        popOsc.type = "square";
-        popOsc.frequency.setValueAtTime(150, now);
-        popOsc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
-        popGain.gain.setValueAtTime(0.045, now);
-        popGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
-        popOsc.connect(popGain);
-        popGain.connect(runtime.audioCtx.destination);
-        popOsc.start(now);
-        popOsc.stop(now + 0.09);
+      if (isTurbo && rpm > 3600 && (sim.input.gas || isRevving)) {
+        const tOsc = sim.audioCtx.createOscillator();
+        const tGain = sim.audioCtx.createGain();
+        tOsc.type = "sine";
+        tOsc.frequency.setValueAtTime(1350 + (rpm / 7400) * 1300, now);
+        tOsc.frequency.exponentialRampToValueAtTime(750, now + 0.16);
+        tGain.gain.setValueAtTime(0.02, now);
+        tGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.16);
+        tOsc.connect(tGain);
+        tGain.connect(sim.audioCtx.destination);
+        tOsc.start(now);
+        tOsc.stop(now + 0.16);
       }
     } catch (_) {}
   }
 
-  function buyCar(carId) {
-    const chosen = CARS_CATALOG.find((c) => c.id === carId);
-    if (!chosen) return;
-    if (state.car.id === chosen.id) {
-      setFeedback(`${chosen.name} já é o seu carro atual.`);
-      return;
-    }
-
-    const tradeInValue = Math.round(state.car.price * 0.75);
-    const effectiveMoney = state.money + tradeInValue;
-
-    if (effectiveMoney < chosen.price) {
-      setFeedback(`Você precisa de ${formatBRL(chosen.price)} (saldo + troca atual = ${formatBRL(effectiveMoney)}).`);
-      return;
-    }
-
-    state.money = effectiveMoney - chosen.price;
-    state.car = {
-      ...chosen,
-      installedParts: []
-    };
-    runtime.engineOn = true;
-    runtime.rpm = 1100;
-    triggerEngineSound(1400, false, false);
-    setFeedback(`Você trocou para ${chosen.name} (${chosen.engineName})! Peças anteriores voltaram ao estoque/troca.`);
-    saveState(false);
-    renderUI();
-  }
-
-  function buyPart(partId, installNow = false) {
-    const part = PARTS_CATALOG.find((p) => p.id === partId);
+  function buyPart(partId, installDirect) {
+    const part = PARTS.find((p) => p.id === partId);
     if (!part) return;
     if (state.money < part.price) {
-      setFeedback(`Dinheiro insuficiente para ${part.name}.`);
+      setMsg(`Saldo insuficiente para ${part.name}.`);
       return;
     }
     state.money -= part.price;
-    if (installNow) {
-      if (!state.car.installedParts.includes(part.id)) {
-        state.car.installedParts.push(part.id);
+    if (installDirect) {
+      if (!state.car.installed.includes(part.id)) {
+        state.car.installed.push(part.id);
       }
-      setFeedback(`Instalado no ${state.car.name}: ${part.name}.`);
+      setMsg(`Comprado e instalado: ${part.name}.`);
     } else {
       state.inventory.push(part.id);
-      setFeedback(`Guardado no inventário: ${part.name}.`);
+      setMsg(`Adicionado ao inventário: ${part.name}.`);
     }
-    saveState(false);
-    renderUI();
+    saveGame(false);
+    renderAll();
   }
 
-  function installFromInventory(idx) {
+  function installPartFromInv(idx) {
     if (idx < 0 || idx >= state.inventory.length) return;
-    const partId = state.inventory[idx];
-    if (state.car.installedParts.includes(partId)) {
-      setFeedback("Essa peça já está instalada no carro.");
+    const id = state.inventory[idx];
+    if (state.car.installed.includes(id)) {
+      setMsg("Essa peça já está instalada.");
       return;
     }
-    const part = PARTS_CATALOG.find((p) => p.id === partId);
+    const part = PARTS.find((p) => p.id === id);
     state.inventory.splice(idx, 1);
-    state.car.installedParts.push(partId);
-    setFeedback(`Instalado: ${part ? part.name : partId}.`);
-    saveState(false);
-    renderUI();
+    state.car.installed.push(id);
+    setMsg(`Instalado: ${part ? part.name : id}.`);
+    saveGame(false);
+    renderAll();
   }
 
-  function removeInstalledPart(partId) {
-    const idx = state.car.installedParts.indexOf(partId);
+  function removePartToInv(partId) {
+    const idx = state.car.installed.indexOf(partId);
     if (idx === -1) return;
-    const part = PARTS_CATALOG.find((p) => p.id === partId);
-    state.car.installedParts.splice(idx, 1);
+    const part = PARTS.find((p) => p.id === partId);
+    state.car.installed.splice(idx, 1);
     state.inventory.push(partId);
-    setFeedback(`Removido para o inventário: ${part ? part.name : partId}.`);
-    saveState(false);
-    renderUI();
+    setMsg(`Removido para o inventário: ${part ? part.name : partId}.`);
+    saveGame(false);
+    renderAll();
   }
 
-  function sellInventoryItem(idx) {
+  function sellPartFromInv(idx) {
     if (idx < 0 || idx >= state.inventory.length) return;
-    const partId = state.inventory[idx];
-    const part = PARTS_CATALOG.find((p) => p.id === partId);
-    const refund = part ? Math.round(part.price * 0.7) : 250;
+    const id = state.inventory[idx];
+    const part = PARTS.find((p) => p.id === id);
+    const value = part ? Math.round(part.price * 0.7) : 200;
     state.inventory.splice(idx, 1);
-    state.money += refund;
-    setFeedback(`Peça vendida por ${formatBRL(refund)}.`);
-    saveState(false);
-    renderUI();
+    state.money += value;
+    setMsg(`Peça vendida por ${fmtBRL(value)}.`);
+    saveGame(false);
+    renderAll();
   }
 
-  function setScene(nextScene) {
-    if (!SCENES.includes(nextScene)) return;
-    state.scene = nextScene;
-    if (nextScene === "arrancada") {
-      resetDragRace("Toque em Largada / Acelerar para iniciar os 201m!");
-    } else {
-      runtime.drag.active = false;
-      runtime.drag.speedKmh = 0;
+  function buyOrSwapCar(carId) {
+    const target = CARS.find((c) => c.id === carId);
+    if (!target) return;
+    if (state.car.id === target.id) {
+      setMsg(`Você já está com ${target.name}.`);
+      return;
     }
-    saveState(false);
-    renderUI();
-  }
-
-  function cycleScene() {
-    const idx = SCENES.indexOf(state.scene);
-    const next = SCENES[(idx + 1) % SCENES.length];
-    setScene(next);
-  }
-
-  function resetDragRace(statusMsg) {
-    runtime.drag.active = false;
-    runtime.drag.countdown = 0;
-    runtime.drag.distance = 0;
-    runtime.drag.speedKmh = 0;
-    runtime.drag.gear = 1;
-    runtime.drag.elapsed = 0;
-    runtime.drag.rivalDistance = 0;
-    runtime.drag.rivalSpeedKmh = 0;
-    runtime.drag.resultText = statusMsg || "Pronto para largar (201m)";
-    updateDragStatusUI();
-  }
-
-  function startDragRace() {
-    const stats = computeCarStats(state.car);
-    runtime.engineOn = true;
-    runtime.drag.active = true;
-    runtime.drag.distance = 0;
-    runtime.drag.speedKmh = 18;
-    runtime.drag.gear = 1;
-    runtime.drag.elapsed = 0;
-    runtime.drag.rivalDistance = 0;
-    runtime.drag.rivalSpeedKmh = 16;
-    runtime.targetRpm = 6200;
-    runtime.drag.resultText = `Largou! • ${stats.hp} cv • 1ª Marcha`;
-    triggerEngineSound(5400, stats.hasTurbo, false);
-    updateDragStatusUI();
-  }
-
-  function shiftDragGear() {
-    if (!runtime.drag.active) return;
-    if (runtime.drag.gear < 5) {
-      runtime.drag.gear += 1;
-      runtime.rpm = Math.max(3200, runtime.rpm - 1500);
-      const stats = computeCarStats(state.car);
-      runtime.flameTimer = 0.25;
-      triggerEngineSound(runtime.rpm, stats.hasTurbo, true);
-      updateDragStatusUI();
+    const tradeIn = Math.round(state.car.price * 0.75);
+    const available = state.money + tradeIn;
+    if (available < target.price) {
+      setMsg(`Falta dinheiro: ${target.name} custa ${fmtBRL(target.price)} (saldo + troca = ${fmtBRL(available)}).`);
+      return;
     }
+    state.money = available - target.price;
+    state.car = {
+      ...target,
+      installed: []
+    };
+    sim.speedMps = 0;
+    sim.gear = 1;
+    setMsg(`Agora você está com ${target.name} (${target.engine})!`);
+    saveGame(false);
+    renderAll();
   }
 
-  function updateDragStatusUI() {
-    const el = document.getElementById("drag-status");
-    if (!el) return;
-    const d = runtime.drag;
-    if (d.active) {
-      el.textContent = `${Math.min(201, Math.round(d.distance))}m / 201m • ${Math.round(d.speedKmh)} km/h • ${d.gear}ª • ${d.elapsed.toFixed(2)}s`;
-    } else {
-      el.textContent = d.resultText;
-    }
-  }
-
-  function openDrawer(tab = "loja") {
-    runtime.activeDrawerTab = tab;
-    document.getElementById("workshop-drawer")?.classList.remove("hidden");
+  function openDrawer(tab = "pecas") {
+    sim.activeTab = tab;
+    sim.input.gas = false;
+    sim.input.brake = false;
+    document.getElementById("game-drawer")?.classList.remove("hidden");
     renderDrawer();
   }
 
   function closeDrawer() {
-    document.getElementById("workshop-drawer")?.classList.add("hidden");
+    document.getElementById("game-drawer")?.classList.add("hidden");
+  }
+
+  function handleEnterSpot() {
+    const spot = getNearbySpot();
+    if (!spot) {
+      setMsg("Aproxime-se de Garagem, Oficina, Concessionária ou Pista de Arrancada para entrar.");
+      openDrawer("pecas");
+      return;
+    }
+    if (spot.id === "arrancada") {
+      sim.dragRun.active = true;
+      sim.dragRun.meters = 0;
+      sim.dragRun.time = 0;
+      sim.gear = 1;
+      sim.speedMps = 0;
+      setMsg("Pista de Arrancada (201m) liberada! Segure Acelerar e troque marchas com Marcha +.");
+      return;
+    }
+    openDrawer(spot.tab || "pecas");
+    setMsg(`Entrou em ${spot.label}.`);
   }
 
   function renderDrawer() {
-    const stats = computeCarStats(state.car);
+    const specs = getCarSpecs(state.car);
 
-    document.querySelectorAll(".drawer-tab").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === runtime.activeDrawerTab);
+    document.querySelectorAll(".drawer-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === sim.activeTab);
     });
-    document.querySelectorAll(".drawer-panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `tab-${runtime.activeDrawerTab}`);
+    document.querySelectorAll(".drawer-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `tab-${sim.activeTab}`);
     });
 
-    const fb = document.getElementById("drawer-feedback");
-    if (fb) fb.textContent = runtime.feedbackText;
+    const msgEl = document.getElementById("drawer-msg");
+    if (msgEl) msgEl.textContent = sim.msg;
 
-    // Aba 1: Peças
-    const lojaEl = document.getElementById("tab-loja");
-    if (lojaEl) {
-      lojaEl.innerHTML = "";
-      PARTS_CATALOG.forEach((part) => {
-        const installed = state.car.installedParts.includes(part.id);
-        const inInv = state.inventory.includes(part.id);
-        const canAfford = state.money >= part.price;
-
+    // Aba Peças
+    const pecasEl = document.getElementById("tab-pecas");
+    if (pecasEl) {
+      pecasEl.innerHTML = "";
+      PARTS.forEach((p) => {
+        const installed = state.car.installed.includes(p.id);
+        const inInv = state.inventory.includes(p.id);
+        const canBuy = state.money >= p.price;
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
           <div class="item-top">
-            <span class="item-title">${part.name}</span>
-            <span class="item-price">${formatBRL(part.price)}</span>
+            <span class="item-title">${p.name}</span>
+            <span class="item-price">${fmtBRL(p.price)}</span>
           </div>
-          <div class="item-desc">${part.desc}</div>
-          <div class="item-compat ok">
-            ${part.hpDelta >= 0 ? "+" : ""}${part.hpDelta} cv • ${part.torqueDelta >= 0 ? "+" : ""}${part.torqueDelta.toFixed(1)} kgfm • ${part.weightDelta >= 0 ? "+" : ""}${part.weightDelta} kg
-          </div>
+          <div class="item-desc">${p.desc}</div>
+          <div class="item-compat">${p.hp >= 0 ? "+" : ""}${p.hp} cv • ${p.torque >= 0 ? "+" : ""}${p.torque.toFixed(1)} kgfm • ${p.weight >= 0 ? "+" : ""}${p.weight} kg</div>
           <div class="item-actions">
-            <button type="button" class="mini-action-btn" data-a="buy" ${!canAfford || installed ? "disabled" : ""}>
+            <button type="button" class="mini-btn" data-act="buy" ${!canBuy || installed ? "disabled" : ""}>
               ${installed ? "Instalado" : inInv ? "Comprar +1" : "Comprar"}
             </button>
-            <button type="button" class="mini-action-btn install" data-a="buyinst" ${!canAfford || installed ? "disabled" : ""}>
+            <button type="button" class="mini-btn install" data-act="buyinst" ${!canBuy || installed ? "disabled" : ""}>
               Comprar e Instalar
             </button>
           </div>
         `;
-        card.querySelector('[data-a="buy"]')?.addEventListener("click", () => buyPart(part.id, false));
-        card.querySelector('[data-a="buyinst"]')?.addEventListener("click", () => buyPart(part.id, true));
-        lojaEl.appendChild(card);
+        card.querySelector('[data-act="buy"]')?.addEventListener("click", () => buyPart(p.id, false));
+        card.querySelector('[data-act="buyinst"]')?.addEventListener("click", () => buyPart(p.id, true));
+        pecasEl.appendChild(card);
       });
     }
 
-    // Aba 2: Carros da Vida Real
-    const carrosEl = document.getElementById("tab-carros");
-    if (carrosEl) {
-      carrosEl.innerHTML = "";
-      const tradeIn = Math.round(state.car.price * 0.75);
-
-      CARS_CATALOG.forEach((c) => {
-        const isCurrent = state.car.id === c.id;
-        const canBuy = state.money + tradeIn >= c.price;
+    // Aba Concessionária
+    const concEl = document.getElementById("tab-concessionaria");
+    if (concEl) {
+      concEl.innerHTML = "";
+      const tradeVal = Math.round(state.car.price * 0.75);
+      CARS.forEach((c) => {
+        const current = state.car.id === c.id;
+        const affordable = state.money + tradeVal >= c.price;
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
           <div class="item-top">
             <span class="item-title">${c.name}</span>
-            <span class="item-price">${formatBRL(c.price)}</span>
+            <span class="item-price">${fmtBRL(c.price)}</span>
           </div>
-          <div class="item-desc">Motor ${c.engineName} • ${c.baseHp} cv • ${c.baseTorque.toFixed(1)} kgfm • ${c.baseWeight} kg • ${c.drivetrain}</div>
-          <div class="item-compat ok">Troca atual vale ~${formatBRL(tradeIn)}</div>
+          <div class="item-desc">${c.engine} • ${c.hp} cv • ${c.torque.toFixed(1)} kgfm • ${c.weight} kg • ${c.drivetrain}</div>
+          <div class="item-compat">Troca do atual vale ~${fmtBRL(tradeVal)}</div>
           <div class="item-actions">
-            <button type="button" class="mini-action-btn ${isCurrent ? "" : "install"}" ${isCurrent || !canBuy ? "disabled" : ""}>
-              ${isCurrent ? "Carro Atual" : "Comprar / Trocar"}
+            <button type="button" class="mini-btn ${current ? "" : "install"}" ${current || !affordable ? "disabled" : ""}>
+              ${current ? "Veículo Atual" : "Comprar / Trocar"}
             </button>
           </div>
         `;
-        if (!isCurrent) {
-          card.querySelector("button")?.addEventListener("click", () => buyCar(c.id));
+        if (!current) {
+          card.querySelector("button")?.addEventListener("click", () => buyOrSwapCar(c.id));
         }
-        carrosEl.appendChild(card);
+        concEl.appendChild(card);
       });
     }
 
-    // Aba 3: Inventário
+    // Aba Inventário
     const invEl = document.getElementById("tab-inventario");
     if (invEl) {
-      invEl.innerHTML = `<div class="item-compat ok">INSTALADAS (${state.car.installedParts.length})</div>`;
-      if (state.car.installedParts.length === 0) {
+      invEl.innerHTML = `<div class="item-compat">INSTALADAS NO CARRO (${state.car.installed.length})</div>`;
+      if (state.car.installed.length === 0) {
         invEl.innerHTML += `<div class="item-card"><span class="item-desc">Nenhuma peça extra instalada.</span></div>`;
       } else {
-        state.car.installedParts.forEach((id) => {
-          const p = PARTS_CATALOG.find((x) => x.id === id);
+        state.car.installed.forEach((id) => {
+          const p = PARTS.find((x) => x.id === id);
           if (!p) return;
           const card = document.createElement("div");
           card.className = "item-card";
           card.innerHTML = `
-            <div class="item-top"><span class="item-title">${p.name}</span><span class="item-price">No Carro</span></div>
-            <div class="item-actions"><button type="button" class="mini-action-btn remove">Remover p/ Inventário</button></div>
+            <div class="item-top"><span class="item-title">${p.name}</span><span class="item-price">Instalada</span></div>
+            <div class="item-actions"><button type="button" class="mini-btn remove">Remover para Inventário</button></div>
           `;
-          card.querySelector("button")?.addEventListener("click", () => removeInstalledPart(id));
+          card.querySelector("button")?.addEventListener("click", () => removePartToInv(id));
           invEl.appendChild(card);
         });
       }
@@ -649,485 +527,523 @@
       if (state.inventory.length === 0) {
         invEl.innerHTML += `<div class="item-card"><span class="item-desc">Inventário vazio.</span></div>`;
       } else {
-        state.inventory.forEach((id, idx) => {
-          const p = PARTS_CATALOG.find((x) => x.id === id);
+        state.inventory.forEach((id, i) => {
+          const p = PARTS.find((x) => x.id === id);
           if (!p) return;
           const card = document.createElement("div");
           card.className = "item-card";
           card.innerHTML = `
             <div class="item-top"><span class="item-title">${p.name}</span><span class="item-price">Guardada</span></div>
             <div class="item-actions">
-              <button type="button" class="mini-action-btn install" data-i="inst">Instalar</button>
-              <button type="button" class="mini-action-btn remove" data-i="sell">Vender (${formatBRL(Math.round(p.price * 0.7))})</button>
+              <button type="button" class="mini-btn install" data-k="inst">Instalar</button>
+              <button type="button" class="mini-btn remove" data-k="sell">Vender (${fmtBRL(Math.round(p.price * 0.7))})</button>
             </div>
           `;
-          card.querySelector('[data-i="inst"]')?.addEventListener("click", () => installFromInventory(idx));
-          card.querySelector('[data-i="sell"]')?.addEventListener("click", () => sellInventoryItem(idx));
+          card.querySelector('[data-k="inst"]')?.addEventListener("click", () => installPartFromInv(i));
+          card.querySelector('[data-k="sell"]')?.addEventListener("click", () => sellPartFromInv(i));
           invEl.appendChild(card);
         });
       }
     }
 
-    // Aba 4: Ficha
+    // Aba Ficha & Save
     const fichaEl = document.getElementById("tab-ficha");
     if (fichaEl) {
       fichaEl.innerHTML = `
         <div class="spec-box">
-          <div class="spec-row"><span>Carro</span><strong>${state.car.name}</strong></div>
-          <div class="spec-row"><span>Motor</span><strong>${state.car.engineName}</strong></div>
+          <div class="spec-row"><span>Veículo</span><strong>${state.car.name}</strong></div>
+          <div class="spec-row"><span>Motor</span><strong>${state.car.engine} (${state.car.cyl} cil.)</strong></div>
           <div class="spec-row"><span>Tração</span><strong>${state.car.drivetrain}</strong></div>
-          <div class="spec-row"><span>Potência</span><strong>${stats.hp} cv</strong></div>
-          <div class="spec-row"><span>Torque</span><strong>${stats.torque.toFixed(1)} kgfm</strong></div>
-          <div class="spec-row"><span>Peso</span><strong>${stats.weight} kg</strong></div>
-          <div class="spec-row"><span>Cenário Atual</span><strong>${SCENE_LABELS[state.scene]}</strong></div>
-          <div class="spec-row"><span>Último Save</span><strong>${state.lastSavedAt || "Auto"}</strong></div>
+          <div class="spec-row"><span>Potência</span><strong>${specs.hp} cv</strong></div>
+          <div class="spec-row"><span>Torque</span><strong>${specs.torque.toFixed(1)} kgfm</strong></div>
+          <div class="spec-row"><span>Peso</span><strong>${specs.weight} kg</strong></div>
+          <div class="spec-row"><span>Posição na Cidade</span><strong>${Math.round(state.worldMeters)} m</strong></div>
+          <div class="spec-row"><span>Último Save</span><strong>${state.lastSave || "Automático"}</strong></div>
         </div>
-        <button type="button" class="btn-primary" id="btn-save-now">Salvar Progresso</button>
+        <button type="button" class="btn-primary" id="btn-save-now">Salvar Agora</button>
       `;
       fichaEl.querySelector("#btn-save-now")?.addEventListener("click", () => {
-        saveState(true);
+        saveGame(true);
         renderDrawer();
       });
     }
   }
 
-  function renderUI() {
-    const stats = computeCarStats(state.car);
-    const isDrag = state.scene === "arrancada";
+  function renderHUD() {
+    const specs = getCarSpecs(state.car);
+    const kmh = Math.round(Math.abs(sim.speedMps) * 3.6);
+    const spot = getNearbySpot();
 
     document.getElementById("hud-top")?.classList.toggle("hud-hidden", !state.started);
+    document.getElementById("drive-controls")?.classList.toggle("hud-hidden", !state.started);
     document.getElementById("start-overlay")?.classList.toggle("hidden", state.started);
-    document.getElementById("garage-dock")?.classList.toggle("hud-hidden", !state.started || isDrag);
-    document.getElementById("drag-hud")?.classList.toggle("hud-hidden", !state.started || !isDrag);
 
     const nameEl = document.getElementById("hud-car-name");
     const specEl = document.getElementById("hud-car-spec");
     const moneyEl = document.getElementById("hud-money");
-    const audioBtn = document.getElementById("btn-hud-audio");
-    const sceneBtn = document.getElementById("btn-cycle-scene");
-    const engBtn = document.getElementById("btn-toggle-engine");
+    const zoneEl = document.getElementById("hud-zone-badge");
+    const gearEl = document.getElementById("gear-readout");
+    const enterBtn = document.getElementById("btn-enter-spot");
+    const audioBtn = document.getElementById("btn-audio");
 
     if (nameEl) nameEl.textContent = state.car.name;
-    if (specEl) specEl.textContent = `${state.car.engineName} • ${stats.hp} cv • ${stats.torque.toFixed(1)} kgfm • ${stats.weight} kg`;
-    if (moneyEl) moneyEl.textContent = formatBRL(state.money);
+    if (specEl) specEl.textContent = `${state.car.engine} • ${specs.hp} cv • ${kmh} km/h • ${gearLabel(sim.gear)}`;
+    if (moneyEl) moneyEl.textContent = fmtBRL(state.money);
+    if (zoneEl) zoneEl.textContent = spot ? `Perto: ${spot.label}` : `Rua • ${Math.round(state.worldMeters)}m`;
+    if (gearEl) gearEl.textContent = gearLabel(sim.gear);
+
+    if (enterBtn) {
+      enterBtn.textContent = spot ? `Entrar: ${spot.label.split(" ")[0]}` : "Oficina";
+      enterBtn.classList.toggle("highlight", Boolean(spot));
+    }
 
     if (audioBtn) {
-      audioBtn.textContent = state.audioEnabled ? "Som: ON" : "Som: OFF";
-      audioBtn.classList.toggle("muted", !state.audioEnabled);
-    }
-
-    if (sceneBtn) {
-      sceneBtn.textContent = `Cena: ${SCENE_LABELS[state.scene]}`;
-    }
-
-    if (engBtn) {
-      engBtn.textContent = runtime.engineOn ? "Desligar" : "Ligar Motor";
-      engBtn.classList.toggle("active-state", runtime.engineOn);
-    }
-
-    if (!document.getElementById("workshop-drawer")?.classList.contains("hidden")) {
-      renderDrawer();
+      audioBtn.textContent = state.audio ? "Som: ON" : "Som: OFF";
+      audioBtn.classList.toggle("muted", !state.audio);
     }
   }
 
-  function drawScenario(ctx, w, h, sceneName) {
-    const groundY = h * 0.76;
+  // Física lateral de direção, marchas, ré, frenagem, arrasto e suspensão
+  function updatePhysics(dt, specs) {
+    const gearRatios = {
+      [-1]: -3.3,
+      1: 3.5,
+      2: 2.1,
+      3: 1.45,
+      4: 1.05,
+      5: 0.82
+    };
+    const ratio = gearRatios[sim.gear] || 2.1;
+    const dir = sim.gear === -1 ? -1 : 1;
 
-    if (sceneName === "garagem") {
-      const grad = ctx.createLinearGradient(0, 0, 0, groundY);
-      grad.addColorStop(0, "#151d2a");
-      grad.addColorStop(1, "#0d121a");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, groundY);
+    // Força de tração baseada em potência, torque, peso e relação de marcha
+    const powerFactor = (specs.hp * 0.65 + specs.torque * 8.5) / Math.max(600, specs.weight);
+    const gearBoost = Math.min(2.2, Math.abs(ratio) * 0.62);
+    const maxSpeedMps = sim.gear === -1 ? 10 : 28 + sim.gear * 7.5 + (specs.hp - 90) * 0.12;
 
-      ctx.fillStyle = "#222d3f";
-      ctx.fillRect(46, 150, 175, 10);
-      ctx.fillRect(42, 290, 210, 120);
-      ctx.fillStyle = "#34435c";
-      ctx.fillRect(36, 282, 222, 10);
+    let accel = 0;
 
-      ctx.fillStyle = "#1a202c";
-      ctx.fillRect(0, groundY, w, h - groundY);
-      ctx.strokeStyle = "rgba(255,255,255,0.15)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(w, groundY);
-      ctx.stroke();
-    } else if (sceneName === "estrada") {
-      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-      sky.addColorStop(0, "#091324");
-      sky.addColorStop(1, "#1e293b");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, groundY);
+    if (sim.input.gas) {
+      accel += dir * powerFactor * gearBoost * 8.2;
+    }
 
-      // Horizonte / postes passando
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, groundY - 40, w, 40);
-      for (let i = 0; i < 6; i++) {
-        const px = ((i * 210 - runtime.roadScroll * 0.45) % (w + 210) + (w + 210)) % (w + 210) - 90;
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(px, groundY - 130, 5, 130);
-        ctx.fillStyle = "#fde68a";
-        ctx.fillRect(px - 4, groundY - 132, 14, 5);
+    if (sim.input.brake) {
+      if (Math.abs(sim.speedMps) > 0.4) {
+        accel += -Math.sign(sim.speedMps) * 18.5;
+      } else {
+        // Se parado e segurar freio, recua suavemente
+        accel += -3.5;
       }
+    }
 
-      // Asfalto da estrada
-      ctx.fillStyle = "#111620";
-      ctx.fillRect(0, groundY, w, h - groundY);
-      ctx.strokeStyle = "#f4a261";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([36, 28]);
-      ctx.lineDashOffset = runtime.roadScroll;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY + 42);
-      ctx.lineTo(w, groundY + 42);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else {
-      // Cenário de Arrancada (201m)
-      const bg = ctx.createLinearGradient(0, 0, 0, groundY);
-      bg.addColorStop(0, "#191318");
-      bg.addColorStop(1, "#271c22");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, groundY);
+    // Arrasto aerodinâmico e resistência de rolagem
+    const drag = -sim.speedMps * 0.48 - Math.sign(sim.speedMps) * 0.65;
+    accel += drag;
 
-      // Pórtico / Semáforo de largada
-      ctx.fillStyle = "#292524";
-      ctx.fillRect(120, groundY - 190, 12, 190);
-      ctx.fillRect(104, groundY - 196, 44, 24);
-      const lightColor = runtime.drag.active ? "#22c55e" : "#ef4444";
-      ctx.fillStyle = lightColor;
-      ctx.beginPath();
-      ctx.arc(126, groundY - 184, 7, 0, Math.PI * 2);
-      ctx.fill();
+    sim.speedMps += accel * dt;
+    if (sim.speedMps > maxSpeedMps) sim.speedMps = maxSpeedMps;
+    if (sim.speedMps < -11) sim.speedMps = -11;
+    if (Math.abs(sim.speedMps) < 0.08 && !sim.input.gas && !sim.input.brake) {
+      sim.speedMps = 0;
+    }
 
-      // Pista preparada
-      ctx.fillStyle = "#14171f";
-      ctx.fillRect(0, groundY, w, h - groundY);
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(w, groundY);
-      ctx.moveTo(0, groundY + 45);
-      ctx.lineTo(w, groundY + 45);
-      ctx.stroke();
+    // Avanço no mapa da cidade (0m a 2400m)
+    state.worldMeters += sim.speedMps * dt;
+    if (state.worldMeters < 0) {
+      state.worldMeters = 0;
+      sim.speedMps = Math.max(0, sim.speedMps);
+    } else if (state.worldMeters > 2400) {
+      state.worldMeters = 2400;
+      sim.speedMps = Math.min(0, sim.speedMps);
+    }
 
-      // Barra de progresso dos 201m no topo do canvas
-      const pct = Math.min(1, runtime.drag.distance / runtime.drag.targetMeters);
-      ctx.fillStyle = "rgba(10,14,21,0.8)";
-      ctx.fillRect(24, 16, 260, 26);
-      ctx.fillStyle = "#e63946";
-      ctx.fillRect(26, 18, 256 * pct, 22);
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`PISTA 201m: ${Math.min(201, Math.round(runtime.drag.distance))}m`, 34, 33);
+    // Cálculo de RPM
+    const speedRatio = Math.min(1, Math.abs(sim.speedMps) / Math.max(1, maxSpeedMps));
+    const idleBase = specs.cam ? 1120 + Math.sin(performance.now() * 0.025) * 140 : 950;
+    let targetRpm = idleBase + speedRatio * 5400;
+    if (sim.input.gas) targetRpm += 950;
+    if (sim.input.brake && Math.abs(sim.speedMps) < 1) targetRpm = idleBase;
+    targetRpm = Math.min(7200, Math.max(idleBase, targetRpm));
+
+    sim.rpm += (targetRpm - sim.rpm) * Math.min(1, dt * 9);
+    sim.wheelAngle += sim.speedMps * dt * 2.4;
+
+    // Inclinação visual da suspensão
+    const targetPitch = sim.input.gas ? -0.022 : sim.input.brake ? 0.028 : 0;
+    sim.pitch += (targetPitch - sim.pitch) * Math.min(1, dt * 10);
+
+    // Pista de arrancada (201m)
+    if (sim.dragRun.active) {
+      if (sim.speedMps > 0.5) {
+        sim.dragRun.time += dt;
+        sim.dragRun.meters += sim.speedMps * dt;
+      }
+      if (sim.dragRun.meters >= sim.dragRun.target) {
+        sim.dragRun.active = false;
+        const tempo = sim.dragRun.time.toFixed(2);
+        const prize = 2500 + Math.round(specs.hp * 8);
+        state.money += prize;
+        if (!sim.dragRun.bestTime || sim.dragRun.time < sim.dragRun.bestTime) {
+          sim.dragRun.bestTime = sim.dragRun.time;
+        }
+        setMsg(`201m concluídos em ${tempo}s! Prêmio: ${fmtBRL(prize)}.`);
+        saveGame(false);
+        renderAll();
+      }
+    }
+
+    // Fumaça no escapamento / arrancada
+    if ((sim.input.gas && Math.abs(sim.speedMps) < 8) || (sim.input.gas && sim.rpm > 5200 && Math.random() < 0.35)) {
+      sim.smoke.push({
+        x: 255,
+        y: 382,
+        vx: -1.8 - Math.random() * 1.5,
+        vy: -0.4 - Math.random() * 0.6,
+        r: 5 + Math.random() * 4,
+        alpha: 0.45
+      });
+    }
+
+    // Áudio contínuo do motor
+    sim.soundTimer -= dt;
+    if (sim.soundTimer <= 0) {
+      sim.soundTimer = Math.max(0.075, 0.15 - (sim.rpm / 7400) * 0.07);
+      playEngineAudio(sim.rpm, specs.turbo, sim.input.gas);
     }
   }
 
-  function drawCarSilhouette(ctx, car, stats, xOffset, yBase, wheelY, wheelRadius, isRival = false) {
-    ctx.save();
-    ctx.translate(xOffset, 0);
+  function drawCityAndCar(ctx, w, h, specs) {
+    const groundY = h * 0.75;
+    const sidewalkY = groundY - 22;
 
-    // Sombra
-    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    // Céu / fundo urbano
+    const sky = ctx.createLinearGradient(0, 0, 0, sidewalkY);
+    sky.addColorStop(0, "#0c1424");
+    sky.addColorStop(1, "#1b283d");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, sidewalkY);
+
+    // Prédios ao fundo com paralaxe
+    const bgOffset = -(state.worldMeters * 18) % 260;
+    for (let x = bgOffset - 260; x < w + 260; x += 260) {
+      ctx.fillStyle = "#121a28";
+      ctx.fillRect(x + 12, 110, 110, sidewalkY - 110);
+      ctx.fillStyle = "#162032";
+      ctx.fillRect(x + 136, 150, 104, sidewalkY - 150);
+
+      // Janelas iluminadas
+      ctx.fillStyle = "rgba(253, 230, 138, 0.16)";
+      for (let wy = 135; wy < sidewalkY - 50; wy += 36) {
+        ctx.fillRect(x + 28, wy, 18, 14);
+        ctx.fillRect(x + 58, wy, 18, 14);
+        ctx.fillRect(x + 88, wy, 18, 14);
+      }
+    }
+
+    // Calçada
+    ctx.fillStyle = "#2b3545";
+    ctx.fillRect(0, sidewalkY, w, groundY - sidewalkY);
+
+    // Estabelecimentos e placas ao longo do mapa (1 metro = 24 px na tela em relação ao carro)
+    const pxPerMeter = 24;
+    const carScreenX = 280;
+
+    CITY_SPOTS.forEach((spot) => {
+      const sx = carScreenX + (spot.xMeters - state.worldMeters) * pxPerMeter;
+      if (sx < -220 || sx > w + 220) return;
+
+      // Fachada / galpão do estabelecimento
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = spot.color;
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(sx - 68, sidewalkY - 112, 136, 112);
+      ctx.strokeRect(sx - 68, sidewalkY - 112, 136, 112);
+
+      // Porta / portão
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(sx - 34, sidewalkY - 66, 68, 66);
+
+      // Placa superior
+      ctx.fillStyle = spot.color;
+      ctx.fillRect(sx - 76, sidewalkY - 140, 152, 24);
+      ctx.fillStyle = "#070b10";
+      ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(spot.label.toUpperCase(), sx, sidewalkY - 124);
+      ctx.textAlign = "left";
+    });
+
+    // Asfalto
+    ctx.fillStyle = "#10141c";
+    ctx.fillRect(0, groundY, w, h - groundY);
+
+    // Faixa central da rua
+    ctx.strokeStyle = "#f4a261";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([36, 26]);
+    ctx.lineDashOffset = state.worldMeters * pxPerMeter;
     ctx.beginPath();
-    ctx.ellipse(230, wheelY + wheelRadius + 3, 180, 10, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, groundY + 42);
+    ctx.lineTo(w, groundY + 42);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Partículas de fumaça
+    for (let i = sim.smoke.length - 1; i >= 0; i--) {
+      const p = sim.smoke[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += 0.32;
+      p.alpha -= 0.015;
+      if (p.alpha <= 0) {
+        sim.smoke.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(215, 224, 235, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Carro do jogador na cena
+    const wheelR = specs.sportWheels ? 42 : 39;
+    const wheelY = groundY - wheelR;
+    const dropPx = specs.lowered ? 10 : 0;
+    const vib = Math.sin(performance.now() * 0.04) * (0.8 + sim.rpm / 4500);
+    const bodyY = wheelY + dropPx + vib;
+
+    ctx.save();
+    ctx.translate(carScreenX, bodyY);
+    ctx.rotate(sim.pitch);
+
+    // Sombra no chão
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.beginPath();
+    ctx.ellipse(0, groundY - bodyY + 3, 155, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Chama de escape
-    if (!isRival && runtime.flameTimer > 0) {
-      ctx.fillStyle = `rgba(251, 146, 60, ${Math.min(1, runtime.flameTimer * 3)})`;
-      ctx.beginPath();
-      ctx.ellipse(38, yBase - 14, 20, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Ponteira escape
-    ctx.strokeStyle = stats.sportExhaust ? "#e2e8f0" : "#64748b";
-    ctx.lineWidth = stats.sportExhaust ? 8 : 5;
+    // Escapamento traseiro
+    ctx.strokeStyle = specs.sportExhaust ? "#e2e8f0" : "#64748b";
+    ctx.lineWidth = specs.sportExhaust ? 7 : 5;
     ctx.beginPath();
-    ctx.moveTo(72, yBase - 14);
-    ctx.lineTo(46, yBase - 14);
+    ctx.moveTo(-148, -14);
+    ctx.lineTo(-172, -14);
     ctx.stroke();
 
-    // Carroceria por modelo
-    ctx.fillStyle = isRival ? "#475569" : car.bodyColor;
-    ctx.strokeStyle = "#090c10";
+    // Carroceria desenhada por estilo
+    ctx.fillStyle = state.car.color;
+    ctx.strokeStyle = "#07090e";
     ctx.lineWidth = 3.5;
     ctx.beginPath();
 
-    if (car.silhouette === "sedan" || car.silhouette === "opala") {
-      const len = car.silhouette === "opala" ? 415 : 385;
-      ctx.moveTo(70, yBase - 16);
-      ctx.lineTo(76, yBase - 68);
-      ctx.lineTo(155, yBase - 70);
-      ctx.lineTo(195, yBase - 122);
-      ctx.lineTo(315, yBase - 122);
-      ctx.lineTo(355, yBase - 70);
-      ctx.lineTo(70 + len, yBase - 62);
-      ctx.lineTo(74 + len, yBase - 20);
-      ctx.lineTo(66 + len, yBase - 12);
-      ctx.lineTo(74, yBase - 12);
-    } else if (car.silhouette === "hatch") {
-      ctx.moveTo(76, yBase - 16);
-      ctx.quadraticCurveTo(80, yBase - 72, 125, yBase - 116);
-      ctx.lineTo(315, yBase - 118);
-      ctx.quadraticCurveTo(360, yBase - 108, 392, yBase - 68);
-      ctx.lineTo(454, yBase - 58);
-      ctx.lineTo(458, yBase - 18);
-      ctx.lineTo(80, yBase - 12);
+    if (state.car.style === "seda") {
+      ctx.moveTo(-152, -16);
+      ctx.lineTo(-148, -64);
+      ctx.lineTo(-82, -66);
+      ctx.lineTo(-42, -114);
+      ctx.lineTo(68, -114);
+      ctx.lineTo(104, -64);
+      ctx.lineTo(164, -56);
+      ctx.lineTo(168, -18);
+      ctx.lineTo(-148, -12);
+    } else if (state.car.style === "hatch") {
+      ctx.moveTo(-146, -16);
+      ctx.quadraticCurveTo(-142, -68, -104, -108);
+      ctx.lineTo(68, -110);
+      ctx.quadraticCurveTo(108, -100, 134, -62);
+      ctx.lineTo(162, -52);
+      ctx.lineTo(166, -18);
+      ctx.lineTo(-142, -12);
     } else {
-      // Gol Quadrado / Uno
-      ctx.moveTo(76, yBase - 16);
-      ctx.lineTo(82, yBase - 72);
-      ctx.lineTo(112, yBase - 126);
-      ctx.lineTo(318, yBase - 126);
-      ctx.lineTo(365, yBase - 72);
-      ctx.lineTo(448, yBase - 62);
-      ctx.lineTo(452, yBase - 20);
-      ctx.lineTo(438, yBase - 12);
-      ctx.lineTo(82, yBase - 12);
+      // Quadrado (Gol / Uno)
+      ctx.moveTo(-146, -16);
+      ctx.lineTo(-142, -68);
+      ctx.lineTo(-114, -118);
+      ctx.lineTo(66, -118);
+      ctx.lineTo(108, -68);
+      ctx.lineTo(162, -56);
+      ctx.lineTo(166, -18);
+      ctx.lineTo(-142, -12);
     }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Vidros
-    ctx.fillStyle = "#0f172a";
+    // Vidros laterais
+    ctx.fillStyle = "#0e1726";
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(124, yBase - 76);
-    ctx.lineTo(142, yBase - 116);
-    ctx.lineTo(232, yBase - 116);
-    ctx.lineTo(232, yBase - 76);
+    ctx.moveTo(-104, -70);
+    ctx.lineTo(-88, -108);
+    ctx.lineTo(-10, -108);
+    ctx.lineTo(-10, -70);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(244, yBase - 76);
-    ctx.lineTo(244, yBase - 116);
-    ctx.lineTo(310, yBase - 116);
-    ctx.lineTo(348, yBase - 76);
+    ctx.moveTo(2, -70);
+    ctx.lineTo(2, -108);
+    ctx.lineTo(58, -108);
+    ctx.lineTo(92, -70);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Intercooler frontal se tiver turbo
-    if (!isRival && stats.hasTurbo) {
+    if (specs.turbo) {
       ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(450, yBase - 42, 11, 24);
+      ctx.fillRect(162, -40, 9, 22);
     }
 
-    // Rodas
-    [148, 372].forEach((wx) => {
+    // Farol e lanterna
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(148, -50, 12, 12);
+    ctx.fillStyle = sim.input.brake ? "#ff2a2a" : "#b91c1c";
+    ctx.fillRect(-150, -52, 9, 15);
+
+    ctx.restore();
+
+    // Rodas girando no chão
+    [-86, 108].forEach((offsetX) => {
+      const wx = carScreenX + offsetX;
       ctx.fillStyle = "#07090d";
       ctx.beginPath();
-      ctx.arc(wx, wheelY, wheelRadius + 6, Math.PI, 0);
+      ctx.arc(wx, wheelY, wheelR + 5, Math.PI, 0);
       ctx.fill();
 
-      ctx.fillStyle = "#151b24";
+      ctx.fillStyle = "#141a23";
       ctx.beginPath();
-      ctx.arc(wx, wheelY, wheelRadius, 0, Math.PI * 2);
+      ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.save();
       ctx.translate(wx, wheelY);
-      ctx.rotate(runtime.wheelAngle);
-      ctx.fillStyle = stats.sportWheels ? "#e2e8f0" : "#94a3b8";
+      ctx.rotate(sim.wheelAngle);
+      ctx.fillStyle = specs.sportWheels ? "#e2e8f0" : "#94a3b8";
       ctx.beginPath();
-      ctx.arc(0, 0, wheelRadius * 0.6, 0, Math.PI * 2);
+      ctx.arc(0, 0, wheelR * 0.58, 0, Math.PI * 2);
       ctx.fill();
+
       ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-18, 0);
-      ctx.lineTo(18, 0);
-      ctx.moveTo(0, -18);
-      ctx.lineTo(0, 18);
-      ctx.stroke();
+      ctx.lineWidth = 2.8;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * -wheelR * 0.48, Math.sin(a) * -wheelR * 0.48);
+        ctx.lineTo(Math.cos(a) * wheelR * 0.48, Math.sin(a) * wheelR * 0.48);
+        ctx.stroke();
+      }
       ctx.restore();
     });
 
-    ctx.restore();
+    // Instrumento compacto de RPM / Velocidade / Arrancada no canto superior direito do Canvas
+    ctx.fillStyle = "rgba(10, 14, 21, 0.82)";
+    ctx.fillRect(w - 244, 14, 228, 42);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.strokeRect(w - 244, 14, 228, 42);
+
+    const kmh = Math.round(Math.abs(sim.speedMps) * 3.6);
+    ctx.fillStyle = "#f3f6fa";
+    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(`${kmh} km/h • ${Math.round(sim.rpm)} RPM`, w - 232, 32);
+
+    ctx.fillStyle = sim.dragRun.active ? "#38bdf8" : "#96a4b8";
+    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(
+      sim.dragRun.active
+        ? `Arrancada: ${Math.min(201, Math.round(sim.dragRun.meters))}m / 201m (${sim.dragRun.time.toFixed(2)}s)`
+        : `Via: ${Math.round(state.worldMeters)}m / 2400m`,
+      w - 232,
+      48
+    );
   }
 
-  function stepFrame(now) {
-    const dt = Math.min(0.05, (now - runtime.lastFrame) / 1000);
-    runtime.lastFrame = now;
-
-    const stats = computeCarStats(state.car);
-    const idleRpm = stats.hasCommand ? 1080 + Math.sin(now * 0.025) * 140 : 900;
-
-    if (runtime.flameTimer > 0) runtime.flameTimer = Math.max(0, runtime.flameTimer - dt);
-
-    if (state.scene === "arrancada" && runtime.drag.active) {
-      runtime.drag.elapsed += dt;
-      const accelFactor = (stats.hp / Math.max(500, stats.weight)) * 220;
-      const gearCap = 55 + runtime.drag.gear * 38;
-      runtime.drag.speedKmh = Math.min(gearCap, runtime.drag.speedKmh + accelFactor * dt);
-      const speedMps = runtime.drag.speedKmh / 3.6;
-      runtime.drag.distance += speedMps * dt;
-
-      // Oponente de arrancada
-      runtime.drag.rivalSpeedKmh = Math.min(165, runtime.drag.rivalSpeedKmh + 62 * dt);
-      runtime.drag.rivalDistance += (runtime.drag.rivalSpeedKmh / 3.6) * dt;
-
-      runtime.targetRpm = Math.min(7200, 2600 + (runtime.drag.speedKmh / gearCap) * 4400);
-      runtime.rpm += (runtime.targetRpm - runtime.rpm) * Math.min(1, dt * 10);
-      runtime.wheelAngle += dt * (runtime.drag.speedKmh * 0.45);
-      runtime.roadScroll += dt * (runtime.drag.speedKmh * 12);
-
-      if (runtime.drag.distance >= runtime.drag.targetMeters) {
-        runtime.drag.active = false;
-        const won = runtime.drag.distance >= runtime.drag.rivalDistance;
-        const prize = won ? 2800 + Math.round(stats.hp * 10) : 900;
-        state.money += prize;
-        runtime.drag.resultText = won
-          ? `Vitória em ${runtime.drag.elapsed.toFixed(2)}s! +${formatBRL(prize)}`
-          : `Chegou em ${runtime.drag.elapsed.toFixed(2)}s! Prêmio ${formatBRL(prize)}`;
-        saveState(false);
-        renderUI();
-      }
-      updateDragStatusUI();
-    } else {
-      if (runtime.engineOn) {
-        if (runtime.revTimer > 0) {
-          runtime.revTimer -= dt;
-          runtime.targetRpm = 6900;
-          if (runtime.rpm > 6500 && Math.random() < 0.25) {
-            runtime.flameTimer = 0.14;
-            triggerEngineSound(runtime.rpm, stats.hasTurbo, true);
-          }
-        } else {
-          runtime.targetRpm = idleRpm;
-        }
-        runtime.rpm += (runtime.targetRpm - runtime.rpm) * Math.min(1, dt * 8.5);
-        const moveSpeed = state.scene === "estrada" ? (runtime.rpm / 900) * 140 : 0;
-        runtime.wheelAngle += dt * (state.scene === "estrada" ? moveSpeed * 0.35 : runtime.rpm / 1500);
-        runtime.roadScroll += dt * moveSpeed * 2.2;
-      } else {
-        runtime.rpm += (0 - runtime.rpm) * Math.min(1, dt * 10);
-        if (runtime.rpm < 20) runtime.rpm = 0;
-      }
+  function renderAll() {
+    renderHUD();
+    if (!document.getElementById("game-drawer")?.classList.contains("hidden")) {
+      renderDrawer();
     }
+  }
 
-    // Som contínuo em intervalos curtos quando o motor está ligado
-    runtime.soundCooldown -= dt;
-    if (runtime.engineOn && runtime.rpm > 200 && runtime.soundCooldown <= 0) {
-      runtime.soundCooldown = Math.max(0.075, 0.16 - (runtime.rpm / 7500) * 0.08);
-      triggerEngineSound(runtime.rpm, stats.hasTurbo, false);
-    }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - sim.lastTime) / 1000);
+    sim.lastTime = now;
 
-    // Fumaça do escapamento
-    if (runtime.engineOn && Math.random() < (runtime.rpm > 3500 ? 0.5 : 0.15)) {
-      runtime.smokeParticles.push({
-        x: 245,
-        y: 385,
-        vx: -1.5 - Math.random() * 1.8,
-        vy: -0.35 - Math.random() * 0.5,
-        r: 4 + Math.random() * 3,
-        alpha: 0.42
-      });
+    const specs = getCarSpecs(state.car);
+    if (state.started) {
+      updatePhysics(dt, specs);
     }
 
     const canvas = document.getElementById("game-canvas");
     if (canvas) {
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        const w = canvas.width;
-        const h = canvas.height;
-        drawScenario(ctx, w, h, state.scene);
-
-        for (let i = runtime.smokeParticles.length - 1; i >= 0; i--) {
-          const p = runtime.smokeParticles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.r += 0.3;
-          p.alpha -= 0.015;
-          if (p.alpha <= 0) {
-            runtime.smokeParticles.splice(i, 1);
-            continue;
-          }
-          ctx.fillStyle = `rgba(210, 220, 232, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        const groundY = h * 0.76;
-        const wheelRadius = stats.sportWheels ? 45 : 42;
-        const wheelY = groundY - wheelRadius;
-        const vibY = runtime.engineOn ? Math.sin(now * 0.04) * (1 + runtime.rpm / 3200) : 0;
-        const bodyBaseY = wheelY + (stats.lowered ? 11 : 0) + vibY;
-
-        if (state.scene === "arrancada") {
-          const deltaMeters = runtime.drag.rivalDistance - runtime.drag.distance;
-          const rivalX = Math.min(540, Math.max(120, 220 + deltaMeters * 8));
-          drawCarSilhouette(ctx, CARS_CATALOG[3], { sportWheels: false, sportExhaust: false, hasTurbo: false }, rivalX, bodyBaseY - 12, wheelY - 8, wheelRadius - 2, true);
-        }
-
-        drawCarSilhouette(ctx, state.car, stats, 210, bodyBaseY, wheelY, wheelRadius, false);
-
-        // HUD compacto de RPM dentro do Canvas
-        ctx.fillStyle = "rgba(10, 14, 21, 0.78)";
-        ctx.fillRect(w - 224, 16, 208, 34);
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.strokeRect(w - 224, 16, 208, 34);
-        ctx.fillStyle = runtime.engineOn ? "#2ec4b6" : "#9aa7b8";
-        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(
-          runtime.engineOn
-            ? `${state.car.engineName} • ${Math.round(runtime.rpm)} RPM`
-            : "MOTOR DESLIGADO",
-          w - 212,
-          38
-        );
+        drawCityAndCar(ctx, canvas.width, canvas.height, specs);
       }
     }
 
-    requestAnimationFrame(stepFrame);
+    if (state.started) {
+      renderHUD();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  function bindHoldButton(id, propName) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const press = (e) => {
+      e.preventDefault();
+      sim.input[propName] = true;
+      el.classList.add("pressed");
+    };
+    const release = (e) => {
+      e.preventDefault();
+      sim.input[propName] = false;
+      el.classList.remove("pressed");
+    };
+    el.addEventListener("pointerdown", press);
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointerleave", release);
+    el.addEventListener("pointercancel", release);
   }
 
   function bindEvents() {
-    document.getElementById("btn-start-game")?.addEventListener("click", () => {
+    document.getElementById("btn-start")?.addEventListener("click", () => {
       state.started = true;
-      runtime.engineOn = true;
-      runtime.rpm = 1100;
-      triggerEngineSound(1400, false, false);
-      saveState(false);
-      renderUI();
+      playEngineAudio(1400, false, true);
+      saveGame(false);
+      renderAll();
     });
 
-    document.getElementById("btn-reset-save")?.addEventListener("click", () => {
-      state = createDefaultState();
+    document.getElementById("btn-reset")?.addEventListener("click", () => {
+      state = createInitialState();
       state.started = true;
-      runtime.engineOn = true;
-      runtime.rpm = 1000;
-      setFeedback("Novo jogo iniciado com R$ 22.000 e VW Gol CL 1988.");
-      saveState(false);
-      renderUI();
+      sim.speedMps = 0;
+      sim.gear = 1;
+      sim.dragRun.active = false;
+      setMsg("Novo save iniciado com R$ 25.000 e VW Gol CL 1988.");
+      saveGame(false);
+      renderAll();
     });
 
-    document.getElementById("btn-hud-audio")?.addEventListener("click", () => {
-      state.audioEnabled = !state.audioEnabled;
-      if (state.audioEnabled) triggerEngineSound(1500, false, false);
-      saveState(false);
-      renderUI();
+    document.getElementById("btn-audio")?.addEventListener("click", () => {
+      state.audio = !state.audio;
+      if (state.audio) playEngineAudio(1500, false, true);
+      saveGame(false);
+      renderAll();
     });
 
-    document.getElementById("btn-hud-save")?.addEventListener("click", () => {
-      saveState(true);
-      renderUI();
+    document.getElementById("btn-save")?.addEventListener("click", () => {
+      saveGame(true);
+      renderAll();
     });
 
-    document.getElementById("btn-hud-menu")?.addEventListener("click", () => openDrawer("loja"));
-    document.getElementById("btn-open-workshop")?.addEventListener("click", () => openDrawer("loja"));
+    document.getElementById("btn-menu")?.addEventListener("click", () => openDrawer("pecas"));
     document.getElementById("btn-close-drawer")?.addEventListener("click", () => closeDrawer());
-    document.getElementById("btn-cycle-scene")?.addEventListener("click", () => cycleScene());
+    document.getElementById("btn-enter-spot")?.addEventListener("click", () => handleEnterSpot());
 
     document.querySelectorAll(".drawer-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1135,34 +1051,18 @@
       });
     });
 
-    document.getElementById("btn-toggle-engine")?.addEventListener("click", () => {
-      runtime.engineOn = !runtime.engineOn;
-      if (runtime.engineOn) {
-        runtime.rpm = 1150;
-        triggerEngineSound(1500, computeCarStats(state.car).hasTurbo, false);
-      } else {
-        runtime.revTimer = 0;
-      }
-      renderUI();
-    });
+    document.getElementById("btn-gear-up")?.addEventListener("click", () => setGear(sim.gear + 1));
+    document.getElementById("btn-gear-down")?.addEventListener("click", () => setGear(sim.gear - 1));
+    document.getElementById("btn-gear-rev")?.addEventListener("click", () => setGear(-1));
 
-    document.getElementById("btn-rev-engine")?.addEventListener("click", () => {
-      const stats = computeCarStats(state.car);
-      runtime.engineOn = true;
-      runtime.revTimer = 0.85;
-      triggerEngineSound(6500, stats.hasTurbo, true);
-      renderUI();
-    });
-
-    document.getElementById("btn-drag-start")?.addEventListener("click", () => startDragRace());
-    document.getElementById("btn-drag-shift")?.addEventListener("click", () => shiftDragGear());
-    document.getElementById("btn-drag-exit")?.addEventListener("click", () => setScene("garagem"));
+    bindHoldButton("btn-gas", "gas");
+    bindHoldButton("btn-brake", "brake");
   }
 
   function init() {
     bindEvents();
-    renderUI();
-    requestAnimationFrame(stepFrame);
+    renderAll();
+    requestAnimationFrame(loop);
   }
 
   if (document.readyState === "loading") {
