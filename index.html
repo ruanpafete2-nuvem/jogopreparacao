@@ -9,12 +9,146 @@
 <body>
   <div id="app">
     <header class="topo">
-      <h1>Preparação Automotiva</h1>
-      <span id="saldo-topo" class="saldo">R$ 0</span>
+      <div class="marca">
+        <span class="badge">2D</span>
+        <h1>Oficina &amp; Preparação</h1>
+      </div>
+      <div class="topo-acoes">
+        <span id="saldo-topo" class="saldo">R$ 0</span>
+        <button id="btn-tela-inicial" class="btn-ghost" type="button">Início</button>
+      </div>
     </header>
 
-    <main id="conteudo" class="conteudo">
-      <p>Base do projeto carregada com sucesso.</p>
+    <section id="tela-inicial" class="tela ativa">
+      <div class="hero-card">
+        <p class="tag-estilo">SIMULADOR DE PREPARAÇÃO AUTOMOTIVA</p>
+        <h2>Monte, prepare e acerte projetos reais</h2>
+        <p class="descricao">
+          Comece na garagem com um Gol quadrado, instale ou remova peças de preparação,
+          acompanhe potência e torque e jogue direto no Safari do iPhone.
+        </p>
+        <button id="btn-entrar-garagem" class="btn-primario" type="button">
+          Entrar na Garagem
+        </button>
+      </div>
+    </section>
+
+    <main id="tela-garagem" class="tela">
+      <div class="painel-carro">
+        <div class="carro-cabecalho">
+          <div>
+            <span class="subtitulo">PROJETO ATUAL</span>
+            <h2 id="nome-carro">VW Gol Quadrado (1988)</h2>
+          </div>
+          <span id="status-aspiracao" class="pill">Aspirado Original</span>
+        </div>
+
+        <div class="cenario-2d">
+          <svg id="gol-svg" viewBox="0 0 640 260" class="gol-ilustracao" aria-label="VW Gol quadrado vista lateral">
+            <rect x="0" y="205" width="640" height="55" fill="#181d26" />
+            <line x1="0" y1="205" x2="640" y2="205" stroke="#334155" stroke-width="3" />
+
+            <!-- Sombra no chão -->
+            <ellipse cx="320" cy="208" rx="195" ry="9" fill="rgba(0, 0, 0, 0.55)" />
+
+            <!-- Escapamento esportivo (visível quando instalado) -->
+            <g id="layer-escape" class="peca-visual oculta">
+              <path d="M 118 182 L 88 182 L 84 176" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" />
+              <circle cx="83" cy="176" r="4" fill="#e2e8f0" />
+            </g>
+
+            <!-- Carroceria icônica do Gol Quadrado (vista lateral) -->
+            <g id="layer-carroceria">
+              <!-- Corpo inferior reto característico -->
+              <path
+                d="M 120 150 L 128 122 L 222 118 L 268 72 L 435 72 L 486 118 L 522 126 L 526 154 L 512 178 L 126 178 Z"
+                fill="#dc2626"
+                stroke="#7f1d1d"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <!-- Friso lateral preto -->
+              <rect x="125" y="152" width="398" height="7" rx="2" fill="#1e293b" />
+
+              <!-- Vidros laterais -->
+              <polygon points="274,80 344,80 344,116 238,116" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+              <polygon points="354,80 428,80 468,116 354,116" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+              <!-- Reflexo nos vidros -->
+              <line x1="286" y1="84" x2="258" y2="112" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="4" />
+              <line x1="366" y1="84" x2="344" y2="112" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="4" />
+
+              <!-- Coluna e maçaneta -->
+              <line x1="349" y1="76" x2="349" y2="174" stroke="#7f1d1d" stroke-width="4" />
+              <rect x="318" y="125" width="18" height="5" rx="2" fill="#cbd5e1" />
+
+              <!-- Farol dianteiro retangular -->
+              <rect x="502" y="131" width="18" height="13" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+              <!-- Lanterna traseira -->
+              <rect x="124" y="130" width="12" height="16" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+              <!-- Para-choques -->
+              <rect x="518" y="158" width="14" height="16" rx="3" fill="#334155" />
+              <rect x="112" y="158" width="14" height="16" rx="3" fill="#334155" />
+            </g>
+
+            <!-- Intercooler frontal (visível quando instalado) -->
+            <g id="layer-intercooler" class="peca-visual oculta">
+              <rect x="523" y="144" width="12" height="24" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+              <line x1="526" y1="148" x2="532" y2="148" stroke="#64748b" stroke-width="1.5" />
+              <line x1="526" y1="153" x2="532" y2="153" stroke="#64748b" stroke-width="1.5" />
+              <line x1="526" y1="158" x2="532" y2="158" stroke="#64748b" stroke-width="1.5" />
+              <line x1="526" y1="163" x2="532" y2="163" stroke="#64748b" stroke-width="1.5" />
+            </g>
+
+            <!-- Caixas de roda -->
+            <circle cx="205" cy="178" r="41" fill="#0e1116" />
+            <circle cx="445" cy="178" r="41" fill="#0e1116" />
+
+            <!-- Roda traseira -->
+            <g id="roda-tras" transform="translate(205, 178)">
+              <circle r="35" fill="#1e293b" stroke="#090d16" stroke-width="3" />
+              <circle r="21" fill="#cbd5e1" class="aro-roda" />
+              <circle r="7" fill="#334155" />
+              <line x1="-18" y1="0" x2="18" y2="0" stroke="#475569" stroke-width="3" />
+              <line x1="0" y1="-18" x2="0" y2="18" stroke="#475569" stroke-width="3" />
+            </g>
+
+            <!-- Roda dianteira -->
+            <g id="roda-frente" transform="translate(445, 178)">
+              <circle r="35" fill="#1e293b" stroke="#090d16" stroke-width="3" />
+              <circle r="21" fill="#cbd5e1" class="aro-roda" />
+              <circle r="7" fill="#334155" />
+              <line x1="-18" y1="0" x2="18" y2="0" stroke="#475569" stroke-width="3" />
+              <line x1="0" y1="-18" x2="0" y2="18" stroke="#475569" stroke-width="3" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="telemetria">
+          <div class="stat-box">
+            <span class="stat-label">Motor</span>
+            <strong id="stat-motor" class="stat-valor">AP 1.8</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Potência</span>
+            <strong id="stat-potencia" class="stat-valor destaque-verde">92 cv</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Torque</span>
+            <strong id="stat-torque" class="stat-valor">15,2 kgfm</strong>
+          </div>
+        </div>
+      </div>
+
+      <section class="preparacao-card">
+        <div class="secao-topo">
+          <h3>Menu de Preparação</h3>
+          <button id="btn-resetar" class="btn-secundario" type="button">Resetar</button>
+        </div>
+        <p class="dica-pecas">
+          Instale ou remova peças para testar o acerto e ver a mudança visual e de desempenho.
+        </p>
+        <div id="lista-pecas" class="lista-pecas"></div>
+      </section>
     </main>
   </div>
 
