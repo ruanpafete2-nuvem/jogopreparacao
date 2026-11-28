@@ -1,625 +1,1146 @@
 
+/* STREET GARAGE — Phaser 3 */
 "use strict";
 
-/* STREET GARAGE - primeira versão jogável */
+const W = 960, H = 540;
+const SAVE_KEY = "streetGaragePhaser_v1";
 
-const $ = (id) => document.getElementById(id);
-
-const cars = [
-  {id:"gol", name:"Volkswagen Gol Quadrado", year:1988, engine:"AP 1.6", hp:90, torque:13.2, weight:890, price:0, color:"#d92c32", owned:true, shape:"gol"},
-  {id:"uno", name:"Fiat Uno Mille", year:1995, engine:"Fiasa 1.0", hp:55, torque:8.2, weight:830, price:8500, color:"#e9e9e9", shape:"uno"},
-  {id:"corsa", name:"Chevrolet Corsa Wind", year:1998, engine:"1.0 MPFI", hp:60, torque:8.3, weight:920, price:12500, color:"#2877bf", shape:"corsa"},
-  {id:"civic", name:"Honda Civic", year:1999, engine:"D16 VTEC", hp:127, torque:14.8, weight:1150, price:28000, color:"#eeeeee", shape:"civic"},
-  {id:"saveiro", name:"Volkswagen Saveiro", year:1996, engine:"AP 1.8", hp:99, torque:15.3, weight:1050, price:18000, color:"#20a58e", shape:"saveiro"},
-  {id:"opala", name:"Chevrolet Opala", year:1979, engine:"250 4.1", hp:140, torque:29, weight:1350, price:35000, color:"#d8b23d", shape:"opala"}
+const VEHICLES = [
+  {id:"gol",name:"VW Gol GTI Quadrado",year:1989,engine:"AP 2.0 8V",hp:120,torque:18.3,weight:980,price:0,color:0xc92f35,kind:"hatch",owned:true},
+  {id:"uno",name:"Fiat Uno Mille",year:1995,engine:"Fiasa 1.0",hp:55,torque:8.2,weight:830,price:8500,color:0xd8dce0,kind:"box"},
+  {id:"corsa",name:"Chevrolet Corsa Wind",year:1998,engine:"1.0 MPFI",hp:60,torque:8.3,weight:920,price:12500,color:0x2878b9,kind:"hatch"},
+  {id:"saveiro",name:"VW Saveiro",year:1996,engine:"AP 1.8",hp:99,torque:15.3,weight:1050,price:18000,color:0x159d83,kind:"pickup"},
+  {id:"civic",name:"Honda Civic Si",year:1999,engine:"B16A 1.6 VTEC",hp:160,torque:15.5,weight:1160,price:32000,color:0xe5e8e9,kind:"sedan"},
+  {id:"opala",name:"Chevrolet Opala",year:1979,engine:"250 4.1",hp:140,torque:29,weight:1350,price:35000,color:0xd4a83a,kind:"classic"}
 ];
 
-const parts = [
-  {id:"turbo", name:"Kit turbo básico", category:"Motor", icon:"🌀", price:4500, hp:35, torque:5, description:"Turbina, coletor e pressurização."},
-  {id:"intercooler", name:"Intercooler", category:"Motor", icon:"❄️", price:1800, hp:8, torque:1, description:"Resfriamento do ar pressurizado."},
-  {id:"intake", name:"Filtro esportivo", category:"Motor", icon:"🌪️", price:450, hp:3, torque:0.3, description:"Admissão de maior fluxo."},
-  {id:"exhaust", name:"Escapamento dimensionado", category:"Motor", icon:"🔊", price:1200, hp:6, torque:0.8, description:"Coletor e linha de escape."},
-  {id:"ecu", name:"Injeção programável", category:"Motor", icon:"💻", price:3200, hp:12, torque:1.5, description:"Controle eletrônico do motor."},
-  {id:"forged", name:"Kit interno forjado", category:"Motor", icon:"⚙️", price:5200, hp:10, torque:2, description:"Pistões e bielas reforçados."},
-  {id:"clutch", name:"Embreagem reforçada", category:"Transmissão", icon:"🔩", price:1600, hp:0, torque:0, description:"Maior capacidade de transmissão de torque."},
-  {id:"gearbox", name:"Câmbio preparado", category:"Transmissão", icon:"🔧", price:3800, hp:0, torque:0, description:"Relações ajustadas para desempenho."},
-  {id:"suspension", name:"Suspensão esportiva", category:"Suspensão", icon:"🏎️", price:1800, hp:0, torque:0, description:"Conjunto de suspensão rebaixada."},
-  {id:"wheels", name:"Rodas esportivas aro 15", category:"Visual", icon:"⭕", price:2200, hp:0, torque:0, description:"Jogo de rodas esportivas."},
-  {id:"brakes", name:"Freios esportivos", category:"Suspensão", icon:"🛑", price:1900, hp:0, torque:0, description:"Discos e pastilhas de maior desempenho."}
+const PARTS = [
+  {id:"filter",name:"Filtro esportivo",cat:"Motor",price:450,hp:3,tq:.3,desc:"Admissão de maior fluxo"},
+  {id:"exhaust",name:"Escapamento dimensionado",cat:"Motor",price:1200,hp:6,tq:.8,desc:"Coletor e linha dimensionados"},
+  {id:"ecu",name:"Injeção programável",cat:"Motor",price:3200,hp:12,tq:1.5,desc:"Acerto eletrônico do motor"},
+  {id:"turbo",name:"Kit turbo",cat:"Motor",price:5200,hp:45,tq:7,desc:"Turbina, coletor e pressurização"},
+  {id:"intercooler",name:"Intercooler",cat:"Motor",price:1800,hp:8,tq:1,desc:"Resfriamento do ar pressurizado"},
+  {id:"forged",name:"Pistões e bielas forjados",cat:"Motor",price:5800,hp:5,tq:1,desc:"Conjunto interno reforçado"},
+  {id:"clutch",name:"Embreagem reforçada",cat:"Transmissão",price:1600,hp:0,tq:0,desc:"Suporta mais torque"},
+  {id:"gearbox",name:"Câmbio preparado",cat:"Transmissão",price:3800,hp:0,tq:0,desc:"Relações para arrancada"},
+  {id:"coil",name:"Suspensão preparada",cat:"Suspensão",price:2100,hp:0,tq:0,desc:"Molas e amortecedores esportivos"},
+  {id:"brakes",name:"Freios a disco esportivos",cat:"Suspensão",price:1900,hp:0,tq:0,desc:"Mais capacidade de frenagem"},
+  {id:"wheels",name:"Rodas esportivas aro 15",cat:"Visual",price:2200,hp:0,tq:0,desc:"Jogo de rodas leves"}
 ];
 
-const initialState = {
-  money: 12000,
-  currentCar: "gol",
-  ownedCars: ["gol"],
-  installed: {},
-  bestTime: null,
-  races: 0
+const DEFAULT = {
+  money:18000,
+  garage:["gol"],
+  active:"gol",
+  parts:{},
+  best:null,
+  races:0
 };
 
-let state;
+let saveData = loadSave();
+let game, sceneRef;
+let audioCtx=null, motorOsc=null, motorGain=null;
+let activeTab="Motor";
 
-try {
-  state = {...initialState, ...JSON.parse(localStorage.getItem("streetGarageSave") || "{}")};
-} catch {
-  state = {...initialState};
+function loadSave(){
+  try {
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+    if(!s) return structuredClone(DEFAULT);
+
+    return {
+      ...structuredClone(DEFAULT),
+      ...s,
+      garage:Array.isArray(s.garage)?s.garage:["gol"],
+      parts:s.parts||{}
+    };
+  } catch(e) {
+    return structuredClone(DEFAULT);
+  }
 }
 
-let currentScreen = "garage";
-let category = "Motor";
-let audioContext = null;
-let engineOscillator = null;
-let engineGain = null;
-let raceRunning = false;
-let raceProgress = 0;
-let raceInterval = null;
-let raceStartedAt = 0;
-let raceHold = false;
-let racePower = 0;
-
-function save() {
-  localStorage.setItem("streetGarageSave", JSON.stringify(state));
-  updateMoney();
+function persist(){
+  localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));
 }
 
-function updateMoney() {
-  $("money").textContent = money(state.money);
+function vehicle(){
+  return VEHICLES.find(v=>v.id===saveData.active)||VEHICLES[0];
 }
 
-function money(value) {
-  return Number(value).toLocaleString("pt-BR", {
-    style:"currency", currency:"BRL", maximumFractionDigits:0
-  });
+function installed(){
+  return saveData.parts[saveData.active]||[];
 }
 
-function car() {
-  return cars.find(c => c.id === state.currentCar) || cars[0];
-}
+function performanceData(v=vehicle()){
+  let hp=v.hp,tq=v.torque;
 
-function installedParts() {
-  return state.installed[state.currentCar] || [];
-}
-
-function stats() {
-  const c = car();
-  let hp = c.hp;
-  let torque = c.torque;
-
-  installedParts().forEach(id => {
-    const p = parts.find(x => x.id === id);
-    if (p) {
-      hp += p.hp;
-      torque += p.torque;
+  (saveData.parts[v.id]||[]).forEach(id=>{
+    const p=PARTS.find(x=>x.id===id);
+    if(p){
+      hp+=p.hp;
+      tq+=p.tq;
     }
   });
 
   return {
     hp:Math.round(hp),
-    torque:torque.toFixed(1),
-    weight:c.weight
+    tq:Number(tq.toFixed(1)),
+    weight:v.weight
   };
 }
 
-function toast(message) {
-  const el = $("toast");
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+function fmt(n){
+  return Number(n).toLocaleString("pt-BR");
 }
 
-function carSVG(vehicle, size = "normal") {
-  const c = vehicle;
-  const color = c.color;
-  const shape = c.shape;
+function cash(n){
+  return "R$ "+fmt(n);
+}
 
-  let roof = "155,103 220,35 410,35 478,103";
-  let body = "32,103 155,103 220,35 410,35 478,103 525,113 530,175 22,175 22,125";
-  let window1 = "169,96 225,44 310,44 310,96";
-  let window2 = "319,44 404,44 457,96 319,96";
+/* ÁUDIO */
 
-  if (shape === "uno") {
-    roof = "155,98 170,25 380,25 445,98";
-    body = "25,105 155,98 170,25 380,25 445,98 515,110 525,175 22,175";
-    window1 = "174,91 185,35 295,35 295,91";
-    window2 = "305,35 370,35 430,91 305,91";
+function soundStart(){
+  try {
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    if(motorOsc) return;
+
+    motorOsc=audioCtx.createOscillator();
+    motorGain=audioCtx.createGain();
+
+    motorOsc.type="sawtooth";
+    motorOsc.frequency.value=75;
+    motorGain.gain.value=.018;
+
+    motorOsc.connect(motorGain);
+    motorGain.connect(audioCtx.destination);
+    motorOsc.start();
+  } catch(e){}
+}
+
+function soundRPM(rpm){
+  if(!motorOsc||!audioCtx) return;
+
+  motorOsc.frequency.setTargetAtTime(
+    Math.max(45,rpm/19),
+    audioCtx.currentTime,
+    .07
+  );
+}
+
+function soundStop(){
+  if(motorOsc){
+    try{motorOsc.stop();}catch(e){}
+    motorOsc=null;
+    motorGain=null;
+  }
+}
+
+function beep(freq=500,duration=.12){
+  try {
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+
+    if(audioCtx.state==="suspended") audioCtx.resume();
+
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+
+    o.type="triangle";
+    o.frequency.value=freq;
+    g.gain.value=.06;
+
+    o.connect(g);
+    g.connect(audioCtx.destination);
+
+    g.gain.exponentialRampToValueAtTime(
+      .001,
+      audioCtx.currentTime+duration
+    );
+
+    o.start();
+    o.stop(audioCtx.currentTime+duration);
+  } catch(e){}
+}
+
+/* JOGO */
+
+class GarageScene extends Phaser.Scene {
+
+  constructor(){
+    super("garage");
+    this.screen="garage";
+    this.ui=[];
+    this.race=null;
   }
 
-  if (shape === "corsa") {
-    roof = "145,105 205,43 405,43 460,105";
-    body = "25,112 145,105 205,43 405,43 460,105 520,112 530,175 20,175";
-    window1 = "160,98 212,52 300,52 300,98";
-    window2 = "310,52 398,52 445,98 310,98";
+  create(){
+    sceneRef=this;
+
+    this.scale.on("resize",()=>this.draw());
+
+    this.input.on("gameobjectdown",(pointer,obj)=>{
+      if(obj.getData("action")){
+        this.handle(obj.getData("action"));
+      }
+    });
+
+    this.draw();
   }
 
-  if (shape === "civic") {
-    roof = "135,107 220,47 395,47 465,107";
-    body = "25,112 135,107 220,47 395,47 465,107 520,115 530,175 20,175";
-    window1 = "151,100 225,56 300,56 300,100";
-    window2 = "310,56 389,56 450,100 310,100";
+  clear(){
+    this.children.removeAll(true);
+    this.ui=[];
   }
 
-  if (shape === "saveiro") {
-    roof = "155,103 220,35 350,35 410,103";
-    body = "25,112 155,103 220,35 350,35 410,103 525,110 530,175 20,175";
-    window1 = "169,96 225,44 310,44 310,96";
-    window2 = "319,44 344,44 385,96 319,96";
+  rect(x,y,w,h,color,stroke=0,alpha=1){
+    const r=this.add.rectangle(x,y,w,h,color,alpha);
+
+    if(stroke){
+      r.setStrokeStyle(1,stroke);
+    }
+
+    return r;
   }
 
-  if (shape === "opala") {
-    roof = "145,103 220,42 405,42 460,103";
-    body = "25,112 145,103 220,42 405,42 460,103 530,112 530,175 20,175";
-    window1 = "160,96 225,50 305,50 305,96";
-    window2 = "315,50 399,50 447,96 315,96";
+  text(x,y,t,size=16,color="#f3f6fa",weight="normal",origin=.5){
+    return this.add.text(x,y,t,{
+      fontFamily:"Arial",
+      fontSize:size+"px",
+      color,
+      fontStyle:weight,
+      align:"center",
+      wordWrap:{width:500}
+    }).setOrigin(origin,.5);
   }
 
-  const installed = state.installed[c.id] || [];
-  const hasTurbo = installed.includes("turbo");
-  const hasWheels = installed.includes("wheels");
-  const lowered = installed.includes("suspension");
-  const wheelY = lowered ? 153 : 145;
-  const wheelRadius = hasWheels ? 29 : 25;
+  button(x,y,w,h,label,action,primary=false){
+    const bg=this.add.rectangle(
+      x,y,w,h,
+      primary?0x1bc995:0x263544
+    );
 
-  return `
-  <svg class="car-svg" viewBox="0 0 560 220" role="img" aria-label="${c.name}">
-    <ellipse cx="275" cy="183" rx="250" ry="8" fill="#080c11" opacity=".65"/>
-    <path d="${body}" fill="${color}" stroke="#111820" stroke-width="5" stroke-linejoin="round"/>
-    <path d="${roof}" fill="none" stroke="#111820" stroke-width="7" stroke-linejoin="round"/>
-    <path d="${window1}" fill="#172638" stroke="#111820" stroke-width="5"/>
-    <path d="${window2}" fill="#172638" stroke="#111820" stroke-width="5"/>
-    <path d="M312 43 L312 170" stroke="#17202a" stroke-width="5"/>
-    <path d="M30 133 L520 133" stroke="#111820" stroke-width="7"/>
-    <rect x="20" y="112" width="13" height="26" rx="3" fill="#e94b51"/>
-    <rect x="515" y="113" width="14" height="18" rx="3" fill="#ffdf73"/>
-    <rect x="265" y="108" width="22" height="5" rx="2" fill="#e5edf5"/>
-    ${hasTurbo ? '<path d="M80 65 Q45 38 70 20" stroke="#20d69a" stroke-width="3" fill="none"/>' : ""}
-    ${[130,420].map(x => `
-      <circle cx="${x}" cy="${wheelY}" r="${wheelRadius+9}" fill="#080d14" stroke="#202c3a" stroke-width="5"/>
-      <circle cx="${x}" cy="${wheelY}" r="${wheelRadius}" fill="#b9c5d1" stroke="#697888" stroke-width="4"/>
-      <circle cx="${x}" cy="${wheelY}" r="8" fill="#647485"/>
-      ${[0,45,90,135].map(a => `<path d="M${x} ${wheelY-wheelRadius+3} L${x} ${wheelY+wheelRadius-3}" stroke="#677787" stroke-width="3" transform="rotate(${a} ${x} ${wheelY})"/>`).join("")}
-    `).join("")}
-    ${hasTurbo ? '<text x="275" y="17" text-anchor="middle" font-size="12" fill="#20d69a" font-weight="bold">TURBO</text>' : ""}
-  </svg>`;
+    bg.setStrokeStyle(
+      1,
+      primary?0x42edbd:0x43576a
+    );
+
+    bg.setInteractive({useHandCursor:true});
+    bg.setData("action",action);
+
+    const txt=this.text(
+      x,y,label,14,
+      primary?"#061b16":"#eef4f8",
+      "bold"
+    );
+
+    txt.setData("action",action);
+    txt.setInteractive();
+
+    this.ui.push(bg,txt);
+
+    return bg;
+  }
+
+  panel(x,y,w,h){
+    this.rect(x,y,w,h,0x17222d,0x34495b,.98);
+  }
+
+  draw(){
+    this.clear();
+
+    this.cameras.main.setBackgroundColor("#0b1118");
+
+    this.rect(480,34,960,68,0x111a24);
+
+    this.text(
+      28,25,"STREET GARAGE",
+      13,"#29d9a5","bold",0
+    );
+
+    this.text(
+      28,49,"OFICINA & PERFORMANCE",
+      21,"#f3f6fa","bold",0
+    );
+
+    this.rect(875,34,130,38,0x20382f,0x28634f);
+
+    this.text(
+      875,34,cash(saveData.money),
+      17,"#45e6b4","bold"
+    );
+
+    this.rect(480,502,960,76,0x111a24);
+
+    const nav=[
+      ["GARAGEM","garage"],
+      ["OFICINA","workshop"],
+      ["LOJA","dealer"],
+      ["DYNO","dyno"],
+      ["ARRANCADA","drag"]
+    ];
+
+    nav.forEach((n,i)=>{
+      const x=96+i*192;
+      const selected=this.screen===n[1];
+
+      this.button(
+        x,502,174,48,n[0],
+        {type:"screen",screen:n[1]},
+        selected
+      );
+    });
+
+    if(this.screen==="garage") this.garage();
+    if(this.screen==="workshop") this.workshop();
+    if(this.screen==="dealer") this.dealer();
+    if(this.screen==="dyno") this.dyno();
+    if(this.screen==="drag") this.drag();
+  }
+
+  heading(title,sub){
+    this.text(30,96,title,27,"#f5f7fa","bold",0);
+    this.text(30,126,sub,13,"#9cabb9","normal",0);
+  }
+
+  /* GARAGEM */
+
+  garage(){
+    const v=vehicle();
+    const p=performanceData();
+
+    this.heading(
+      "MINHA GARAGEM",
+      "Escolha um projeto e prepare seu carro."
+    );
+
+    this.drawGarageBackground(480,330);
+    this.drawCar(475,335,v,1.05);
+
+    this.panel(35,160,240,285);
+
+    this.text(55,185,"PROJETO ATUAL",11,"#39dcb0","bold",0);
+    this.text(55,222,v.name,20,"#ffffff","bold",0);
+
+    this.text(
+      55,251,
+      v.year+" • "+v.engine,
+      12,"#aebbc7","normal",0
+    );
+
+    this.text(
+      55,300,p.hp+" cv",
+      31,"#38dfae","bold",0
+    );
+
+    this.text(
+      55,327,
+      p.tq+" kgfm de torque",
+      13,"#e1e8ef","normal",0
+    );
+
+    this.text(
+      55,360,p.weight+" kg",
+      13,"#aebbc7","normal",0
+    );
+
+    this.button(
+      155,410,190,36,
+      "TROCAR VEÍCULO",
+      {type:"cycle"},
+      true
+    );
+
+    this.panel(690,165,235,270);
+
+    this.text(715,193,"ATALHOS",13,"#39dcb0","bold",0);
+
+    this.button(
+      807,242,190,42,
+      "PREPARAR MOTOR",
+      {type:"screen",screen:"workshop"},
+      true
+    );
+
+    this.button(
+      807,294,190,42,
+      "COMPRAR CARRO",
+      {type:"screen",screen:"dealer"}
+    );
+
+    this.button(
+      807,346,190,42,
+      "TESTAR NO DYNO",
+      {type:"screen",screen:"dyno"}
+    );
+
+    this.button(
+      807,398,190,42,
+      "IR PARA A PISTA",
+      {type:"screen",screen:"drag"}
+    );
+  }
+
+  /* CENÁRIO DA OFICINA */
+
+  drawGarageBackground(cx,cy){
+    this.rect(cx,cy,620,285,0x202d39,0x425466);
+
+    this.rect(cx,cy-110,620,65,0x273b4b);
+
+    for(let i=0;i<7;i++){
+      this.rect(cx-260+i*86,cy-110,3,65,0x506273);
+    }
+
+    this.rect(cx,cy+94,620,5,0x697786);
+    this.rect(cx,cy+116,620,30,0x111820);
+    this.rect(cx,cy-5,620,3,0x394a58);
+
+    this.rect(cx-250,cy-80,90,5,0x9eafbd);
+    this.rect(cx+245,cy-80,90,5,0x9eafbd);
+
+    this.rect(cx,cy+75,600,2,0x89939c,.4);
+
+    this.text(
+      cx,cy-125,
+      "BOX 01  •  OFICINA STREET GARAGE",
+      10,"#b4c2ce","bold"
+    );
+  }
+
+  /* DESENHO DOS CARROS */
+
+  drawCar(cx,baseY,v,scale=1){
+    const g=this.add.graphics();
+
+    g.setPosition(cx,baseY);
+    g.setScale(scale);
+
+    const col=v.color;
+
+    g.fillStyle(0x080c11,.55);
+    g.fillEllipse(0,82,500,18);
+
+    let points;
+
+    if(v.kind==="box"){
+      points=[
+        [-245,28],[-230,-15],[-135,-17],
+        [-120,-91],[105,-91],[155,-18],
+        [235,0],[245,60],[-245,60]
+      ];
+    }else if(v.kind==="pickup"){
+      points=[
+        [-245,30],[-230,-10],[-125,-15],
+        [-65,-86],[70,-86],[115,-14],
+        [245,0],[245,60],[-245,60]
+      ];
+    }else if(v.kind==="sedan"){
+      points=[
+        [-245,30],[-225,-8],[-145,-15],
+        [-75,-75],[115,-75],[185,-12],
+        [240,0],[245,60],[-245,60]
+      ];
+    }else if(v.kind==="classic"){
+      points=[
+        [-245,30],[-230,-8],[-155,-12],
+        [-85,-73],[110,-73],[175,-10],
+        [240,0],[245,60],[-245,60]
+      ];
+    }else{
+      points=[
+        [-245,30],[-230,-10],[-145,-15],
+        [-75,-82],[115,-82],[185,-12],
+        [240,0],[245,60],[-245,60]
+      ];
+    }
+
+    g.fillStyle(col,1);
+    g.lineStyle(5,0x101820,1);
+
+    g.beginPath();
+    g.moveTo(points[0][0],points[0][1]);
+
+    points.slice(1).forEach(q=>{
+      g.lineTo(q[0],q[1]);
+    });
+
+    g.closePath();
+    g.fillPath();
+    g.strokePath();
+
+    /* VIDROS */
+
+    g.fillStyle(0x182b3b,1);
+    g.lineStyle(4,0x101820,1);
+
+    g.beginPath();
+    g.moveTo(-125,-21);
+    g.lineTo(-68,-75);
+    g.lineTo(12,-75);
+    g.lineTo(12,-21);
+    g.closePath();
+    g.fillPath();
+    g.strokePath();
+
+    g.beginPath();
+    g.moveTo(24,-75);
+    g.lineTo(110,-75);
+    g.lineTo(169,-21);
+    g.lineTo(24,-21);
+    g.closePath();
+    g.fillPath();
+    g.strokePath();
+
+    /* DETALHES */
+
+    g.lineStyle(3,0x111820,1);
+    g.lineBetween(17,-73,17,57);
+
+    g.lineStyle(7,0x111820,1);
+    g.lineBetween(-240,32,240,32);
+
+    g.fillStyle(0xffe18a,1);
+    g.fillRoundedRect(225,4,16,19,3);
+
+    g.fillStyle(0xe64e54,1);
+    g.fillRoundedRect(-244,5,15,24,3);
+
+    g.fillStyle(0xe4edf4,1);
+    g.fillRoundedRect(-3,-2,22,5,2);
+
+    /* RODAS */
+
+    [-145,145].forEach(x=>{
+      g.fillStyle(0x080d14,1);
+      g.fillCircle(x,55,43);
+
+      g.lineStyle(6,0x394656,1);
+      g.strokeCircle(x,55,39);
+
+      g.fillStyle(0xbfcbd5,1);
+      g.fillCircle(x,55,28);
+
+      g.lineStyle(4,0x6e7d8b,1);
+      g.strokeCircle(x,55,28);
+
+      g.fillStyle(0x566676,1);
+      g.fillCircle(x,55,8);
+
+      for(let a=0;a<8;a++){
+        const ang=a*Math.PI/4;
+
+        g.lineBetween(
+          x+Math.cos(ang)*9,
+          55+Math.sin(ang)*9,
+          x+Math.cos(ang)*25,
+          55+Math.sin(ang)*25
+        );
+      }
+    });
+
+    /* TURBO */
+
+    if((saveData.parts[v.id]||[]).includes("turbo")){
+      g.fillStyle(0x20d69a,1);
+      g.fillCircle(0,-105,7);
+
+      g.lineStyle(3,0x20d69a,1);
+      g.lineBetween(0,-105,0,-125);
+    }
+
+    return g;
+  }
+
+  /* OFICINA */
+
+  workshop(){
+    const v=vehicle();
+    const p=performanceData();
+
+    this.heading(
+      "OFICINA DE PREPARAÇÃO",
+      "Instale componentes e transforme o comportamento do projeto."
+    );
+
+    this.drawGarageBackground(480,340);
+    this.drawCar(470,350,v,.83);
+
+    this.panel(24,155,290,300);
+
+    this.text(44,178,"SEU PROJETO",11,"#39dcb0","bold",0);
+    this.text(44,211,v.name,17,"#fff","bold",0);
+
+    this.text(
+      44,251,
+      p.hp+" cv  •  "+p.tq+" kgfm",
+      17,"#39dcb0","bold",0
+    );
+
+    this.text(
+      44,280,
+      "PEÇAS INSTALADAS: "+installed().length,
+      11,"#aab8c5","bold",0
+    );
+
+    this.button(
+      165,405,235,35,
+      "REMOVER ÚLTIMA PEÇA",
+      {type:"removeLast"}
+    );
+
+    const cats=[
+      "Motor",
+      "Transmissão",
+      "Suspensão",
+      "Visual"
+    ];
+
+    cats.forEach((c,i)=>{
+      this.button(
+        390+i*135,166,125,32,c,
+        {type:"cat",cat:c},
+        activeTab===c
+      );
+    });
+
+    const list=PARTS.filter(x=>x.cat===activeTab);
+
+    list.slice(0,5).forEach((part,i)=>{
+      const y=220+i*48;
+      const has=installed().includes(part.id);
+
+      this.rect(620,y,640,42,0x17232e,0x354a5c);
+
+      this.text(
+        315,y,part.name,
+        13,"#f1f5f9","bold",0
+      );
+
+      this.text(
+        315,y+16,
+        part.desc+"  •  +"+part.hp+" cv",
+        10,"#9eacba","normal",0
+      );
+
+      this.button(
+        870,y,125,30,
+        has?"INSTALADO":cash(part.price),
+        {type:"part",id:part.id},
+        !has
+      );
+    });
+  }
+
+  /* CONCESSIONÁRIA */
+
+  dealer(){
+    this.heading(
+      "CONCESSIONÁRIA",
+      "Compre carros reais e escolha seu próximo projeto."
+    );
+
+    const list=VEHICLES.filter(
+      v=>!saveData.garage.includes(v.id)
+    );
+
+    if(!list.length){
+      this.panel(480,300,500,120);
+
+      this.text(
+        480,300,
+        "Você já comprou todos os veículos disponíveis!",
+        18,"#42e4b4","bold"
+      );
+
+      return;
+    }
+
+    list.forEach((v,i)=>{
+      const col=i%3;
+      const row=Math.floor(i/3);
+
+      const x=175+col*305;
+      const y=245+row*185;
+
+      this.panel(x,y,280,155);
+
+      this.drawCar(x,y+15,v,.31);
+
+      this.text(
+        x,y+78,v.name,
+        14,"#fff","bold"
+      );
+
+      this.text(
+        x,y+101,
+        v.year+" • "+v.engine+" • "+v.hp+" cv",
+        10,"#aab8c5"
+      );
+
+      this.button(
+        x,y+132,180,27,
+        cash(v.price),
+        {type:"buy",id:v.id},
+        true
+      );
+    });
+  }
+
+  /* DINAMÔMETRO */
+
+  dyno(){
+    const v=vehicle();
+    const p=performanceData();
+
+    this.heading(
+      "DINAMÔMETRO",
+      "Teste de potência e torque do seu veículo."
+    );
+
+    this.panel(55,165,850,275);
+
+    this.text(
+      480,195,
+      "ROLOS DE TESTE • "+v.name,
+      15,"#aab8c5","bold"
+    );
+
+    this.rect(480,340,580,90,0x222f3a,0x526272);
+
+    this.add.graphics()
+      .lineStyle(4,0x27d5a0)
+      .strokeCircle(340,340,45)
+      .strokeCircle(620,340,45);
+
+    this.add.graphics()
+      .lineStyle(2,0x748797)
+      .lineBetween(340,340,620,340);
+
+    this.text(
+      480,255,p.hp+" CV",
+      42,"#38dfae","bold"
+    );
+
+    this.text(
+      480,295,
+      p.tq+" kgfm DE TORQUE",
+      16,"#f2f6fa","bold"
+    );
+
+    this.button(
+      480,405,230,40,
+      "INICIAR TESTE",
+      {type:"dynoRun"},
+      true
+    );
+  }
+
+  /* ARRANCADA */
+
+  drag(){
+    this.heading(
+      "PISTA DE ARRANCADA",
+      "Dispute uma puxada de 201 metros contra o adversário."
+    );
+
+    this.rect(480,325,890,270,0x273b2c);
+    this.rect(480,342,890,150,0x303941);
+
+    for(let x=40;x<920;x+=60){
+      this.rect(x,342,30,5,0xe9e9e9);
+    }
+
+    this.text(
+      480,195,
+      "201 METROS  •  LARGADA",
+      13,"#dce6ed","bold"
+    );
+
+    this.rect(480,430,890,4,0xf0f0f0);
+
+    this.drawCar(150,325,vehicle(),.43);
+
+    this.drawCar(
+      150,420,
+      {...vehicle(),color:0x4b91c5},
+      .43
+    );
+
+    this.panel(720,185,190,250);
+
+    this.text(720,210,"SEU CARRO",12,"#35dfae","bold");
+
+    this.text(
+      720,252,
+      performanceData().hp+" cv",
+      30,"#fff","bold"
+    );
+
+    this.text(
+      720,281,
+      performanceData().tq+" kgfm",
+      14,"#aebbc7"
+    );
+
+    this.button(
+      720,340,150,38,
+      "ALINHAR E LARGAR",
+      {type:"race"},
+      true
+    );
+
+    this.text(
+      720,395,
+      saveData.best
+        ?"Recorde: "+saveData.best.toFixed(2)+"s"
+        :"Sem recorde ainda",
+      11,"#c3ced8"
+    );
+  }
+
+  /* AÇÕES DOS BOTÕES */
+
+  handle(a){
+
+    if(a.type==="screen"){
+      this.screen=a.screen;
+      this.draw();
+    }
+
+    if(a.type==="cycle"){
+      const owned=saveData.garage;
+
+      let i=owned.indexOf(saveData.active);
+
+      saveData.active=owned[(i+1)%owned.length];
+
+      persist();
+      this.draw();
+    }
+
+    if(a.type==="cat"){
+      activeTab=a.cat;
+      this.draw();
+    }
+
+    if(a.type==="part"){
+      this.install(a.id);
+    }
+
+    if(a.type==="removeLast"){
+      const arr=installed();
+
+      if(!arr.length){
+        this.toast("Não há peças para remover.");
+        return;
+      }
+
+      const id=arr.pop();
+      const p=PARTS.find(x=>x.id===id);
+
+      saveData.money+=Math.round(p.price*.5);
+
+      persist();
+
+      this.toast("Peça removida.");
+      this.draw();
+    }
+
+    if(a.type==="buy"){
+      this.buy(a.id);
+    }
+
+    if(a.type==="dynoRun"){
+      this.runDyno();
+    }
+
+    if(a.type==="race"){
+      this.startRace();
+    }
+  }
+
+  install(id){
+    const p=PARTS.find(x=>x.id===id);
+
+    if(!p) return;
+
+    if(installed().includes(id)){
+      this.toast("Essa peça já está instalada.");
+      return;
+    }
+
+    if(saveData.money<p.price){
+      this.toast("Dinheiro insuficiente!");
+      return;
+    }
+
+    saveData.money-=p.price;
+
+    saveData.parts[saveData.active]=[
+      ...installed(),
+      id
+    ];
+
+    persist();
+    beep(650);
+
+    this.toast(p.name+" instalada!");
+    this.draw();
+  }
+
+  buy(id){
+    const v=VEHICLES.find(x=>x.id===id);
+
+    if(!v) return;
+
+    if(saveData.money<v.price){
+      this.toast("Dinheiro insuficiente!");
+      return;
+    }
+
+    saveData.money-=v.price;
+
+    saveData.garage.push(id);
+    saveData.parts[id]=[];
+    saveData.active=id;
+
+    persist();
+    beep(720);
+
+    this.toast(v.name+" comprado!");
+    this.draw();
+  }
+
+  /* TESTE DE POTÊNCIA */
+
+  runDyno(){
+    soundStart();
+
+    let n=0;
+    const target=performanceData().hp;
+
+    this.time.addEvent({
+      delay:160,
+      repeat:10,
+
+      callback:()=>{
+        n++;
+
+        soundRPM(1200+n*480);
+
+        this.text(
+          480,255,
+          Math.round(target*n/10)+" CV",
+          42,"#38dfae","bold"
+        );
+
+        if(n===10){
+          soundStop();
+          beep(850,.25);
+
+          this.toast(
+            "Teste concluído! Potência estimada: "+target+" cv."
+          );
+        }
+      }
+    });
+  }
+
+  /* CORRIDA DE ARRANCADA */
+
+  startRace(){
+    if(this.race){
+      this.toast("A prova já está em andamento.");
+      return;
+    }
+
+    this.race={
+      progress:0,
+      start:0,
+      hold:false,
+      done:false,
+      elapsed:0
+    };
+
+    this.toast("3... 2... 1... ACELERE!");
+
+    soundStart();
+
+    const start=this.time.now+1000;
+
+    this.race.start=start;
+
+    this.input.on(
+      "pointerdown",
+      this.accelDown,
+      this
+    );
+
+    this.input.on(
+      "pointerup",
+      this.accelUp,
+      this
+    );
+
+    this.raceTimer=this.time.addEvent({
+      delay:50,
+      loop:true,
+
+      callback:()=>{
+        if(!this.race||this.race.done) return;
+
+        const now=this.time.now;
+
+        if(now<start) return;
+
+        const p=performanceData();
+        const ratio=p.hp/p.weight;
+
+        this.race.progress+=this.race.hold
+          ?Math.max(.45,ratio*1.05)
+          :.035;
+
+        this.race.elapsed=(now-start)/1000;
+
+        soundRPM(
+          this.race.hold
+            ?4500+this.race.progress*25
+            :1300
+        );
+
+        if(this.race.progress>=100){
+          this.race.done=true;
+
+          const t=this.race.elapsed;
+
+          saveData.races++;
+
+          if(!saveData.best||t<saveData.best){
+            saveData.best=t;
+          }
+
+          saveData.money+=350;
+
+          persist();
+          soundStop();
+          beep(900,.3);
+
+          this.toast(
+            "CHEGADA! "+t.toFixed(2)+"s • Prêmio R$ 350"
+          );
+
+          this.time.delayedCall(1800,()=>{
+            this.race=null;
+            this.draw();
+          });
+        }
+      }
+    });
+  }
+
+  accelDown(){
+    if(
+      this.race&&
+      !this.race.done&&
+      this.time.now>=this.race.start
+    ){
+      this.race.hold=true;
+    }
+  }
+
+  accelUp(){
+    if(this.race){
+      this.race.hold=false;
+    }
+  }
+
+  toast(msg){
+    const t=this.add.text(
+      480,465,msg,
+      {
+        fontFamily:"Arial",
+        fontSize:"16px",
+        fontStyle:"bold",
+        color:"#42e7b4",
+        backgroundColor:"#13251f",
+        padding:{x:14,y:9}
+      }
+    ).setOrigin(.5);
+
+    this.time.delayedCall(1800,()=>t.destroy());
+  }
+
+  update(){
+    if(this.race&&!this.race.done){
+
+      const progress=Math.min(100,this.race.progress);
+
+      this.children.list
+        .filter(o=>
+          o.type==="Text"&&
+          o.text&&
+          o.text.includes("ACELERE")
+        )
+        .forEach(o=>o.destroy());
+
+      this.rect(480,475,400,5,0x263544);
+
+      this.rect(
+        280+progress*4,
+        475,
+        Math.max(3,progress*4),
+        5,
+        0x24d7a1
+      );
+
+      this.text(
+        480,450,
+        "SEGURE A TELA PARA ACELERAR  •  "+
+        Math.round(progress*2.01)+" / 201 m",
+        12,"#ffffff","bold"
+      );
+    }
+  }
 }
 
-function pageHeader(title, description) {
-  return `<div class="page-heading"><h1>${title}</h1><p>${description}</p></div>`;
-}
+/* CONFIGURAÇÃO */
 
-function statsHTML() {
-  const s = stats();
-  return `
-  <div class="stats">
-    <div class="stat"><span>POTÊNCIA</span><strong>${s.hp}</strong> <small>cv</small></div>
-    <div class="stat"><span>TORQUE</span><strong>${s.torque}</strong> <small>kgfm</small></div>
-    <div class="stat"><span>PESO</span><strong>${s.weight}</strong> <small>kg</small></div>
-  </div>`;
-}
+const config={
+  type:Phaser.AUTO,
+  parent:"game",
+  width:W,
+  height:H,
 
-function garageScreen() {
-  const c = car();
-  const s = stats();
+  backgroundColor:"#0b1118",
 
-  return `
-    ${pageHeader("Minha garagem","Seus projetos e veículos preparados.")}
-    <div class="scene garage-scene">
-      <div class="scene-label">GARAGEM PARTICULAR • BOX 01</div>
-      <div class="car-stage">${carSVG(c)}</div>
-    </div>
-    <div class="vehicle-info">
-      <div><h2>${c.name}</h2><p>${c.year} • ${c.engine}</p></div>
-      <span class="tag">PROJETO ATIVO</span>
-    </div>
-    ${statsHTML()}
-    <h3 class="section-title">O que deseja fazer?</h3>
-    <div class="action-grid">
-      <button class="action-card" data-screen="workshop"><span class="emoji">🔧</span><strong>Preparar veículo</strong><small>Instalar e remover peças</small></button>
-      <button class="action-card" data-screen="dyno"><span class="emoji">📊</span><strong>Dinamômetro</strong><small>Medir potência e torque</small></button>
-      <button class="action-card" data-screen="shop"><span class="emoji">🚘</span><strong>Comprar veículos</strong><small>Expandir sua garagem</small></button>
-      <button class="action-card" data-screen="drag"><span class="emoji">🏁</span><strong>Arrancada</strong><small>Testar seu projeto</small></button>
-    </div>
-    <div class="panel">
-      <h3>Projeto atual</h3>
-      <p>Motor: ${c.engine} • Potência: ${s.hp} cv</p>
-      <p>Peças instaladas: ${installedParts().length}</p>
-    </div>`;
-}
+  scale:{
+    mode:Phaser.Scale.FIT,
+    autoCenter:Phaser.Scale.CENTER_BOTH
+  },
 
-function shopScreen() {
-  const available = cars.filter(c => !state.ownedCars.includes(c.id));
+  render:{
+    antialias:true,
+    pixelArt:false
+  },
 
-  return `
-    ${pageHeader("Concessionária","Escolha seu próximo projeto.")}
-    <div class="panel"><h3>Seus veículos</h3><p>Você possui ${state.ownedCars.length} veículo(s).</p></div>
-    <div class="item-list">
-      ${available.map(c => `
-        <div class="panel">
-          <div class="scene garage-scene" style="min-height:120px">
-            <div class="car-stage" style="min-height:120px;padding:15px">${carSVG(c)}</div>
-          </div>
-          <h3>${c.name}</h3>
-          <p>${c.year} • ${c.engine}</p>
-          <p>${c.hp} cv • ${c.weight} kg</p>
-          <div class="vehicle-info">
-            <strong style="color:var(--green)">${money(c.price)}</strong>
-            <button class="btn" data-buy-car="${c.id}">Comprar</button>
-          </div>
-        </div>
-      `).join("") || '<div class="empty">Você já comprou todos os veículos disponíveis.</div>'}
-    </div>`;
-}
+  input:{
+    activePointers:2
+  },
 
-function workshopScreen() {
-  const installed = installedParts();
+  scene:[GarageScene]
+};
 
-  return `
-    ${pageHeader("Oficina de preparação","Monte seu projeto e acompanhe as modificações.")}
-    <div class="scene garage-scene">
-      <div class="scene-label">BOX DE PREPARAÇÃO</div>
-      <div class="car-stage">${carSVG(car())}</div>
-    </div>
-    ${statsHTML()}
-    <div class="tabs">
-      ${["Motor","Transmissão","Suspensão","Visual"].map(cat => `
-        <button class="tab ${category===cat?"active":""}" data-category="${cat}">${cat}</button>
-      `).join("")}
-    </div>
-    <div class="item-list">
-      ${parts.filter(p => p.category === category).map(p => {
-        const has = installed.includes(p.id);
-        return `
-          <div class="item">
-            <div class="item-icon">${p.icon}</div>
-            <div class="item-info">
-              <strong>${p.name}</strong>
-              <small>${p.description}<br>+${p.hp} cv • +${p.torque} kgfm</small>
-              <small>${has ? "INSTALADO" : money(p.price)}</small>
-            </div>
-            <button class="btn ${has?"red":""}" data-part="${p.id}" data-action="${has?"remove":"install"}">${has?"Remover":"Instalar"}</button>
-          </div>`;
-      }).join("")}
-    </div>
-    <div class="panel">
-      <h3>Peças instaladas</h3>
-      <p>${installed.length ? installed.map(id => parts.find(p=>p.id===id)?.name).join(" • ") : "Nenhuma peça instalada."}</p>
-    </div>`;
-}
+window.addEventListener("load",()=>{
+  if(typeof Phaser==="undefined"){
+    document.getElementById("game").innerHTML=
+      "<p style='color:white;padding:30px'>"+
+      "Não foi possível carregar Phaser. "+
+      "Verifique sua conexão e recarregue a página.</p>";
 
-function dynoScreen() {
-  const s = stats();
-
-  return `
-    ${pageHeader("Dinamômetro","Teste o desempenho do seu veículo.")}
-    <div class="panel">
-      <h3>${car().name}</h3>
-      <p>Motor: ${car().engine}</p>
-      <div class="dyno-gauge">
-        <strong id="dynoHP">${s.hp}</strong>
-        <span>CV ESTIMADOS</span>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>POTÊNCIA</span><strong>${s.hp}</strong><small>cv</small></div>
-        <div class="stat"><span>TORQUE</span><strong>${s.torque}</strong><small>kgfm</small></div>
-        <div class="stat"><span>PESO</span><strong>${s.weight}</strong><small>kg</small></div>
-      </div>
-      <button class="btn" style="width:100%" data-dyno>▶ REALIZAR TESTE</button>
-      <p id="dynoResult">Realize o teste para analisar seu projeto.</p>
-    </div>`;
-}
-
-function dragScreen() {
-  return `
-    ${pageHeader("Pista de arrancada","Prepare seu carro e teste seu tempo.")}
-    <div class="panel">
-      <div class="vehicle-info">
-        <div><h3>${car().name}</h3><p>${stats().hp} cv • ${stats().torque} kgfm</p></div>
-        <span class="tag">201 METROS</span>
-      </div>
-      <div class="race-track">
-        <div class="race-car" id="raceCar">${carSVG(car())}</div>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>VELOCIDADE</span><strong id="raceSpeed">0</strong><small>km/h</small></div>
-        <div class="stat"><span>RPM</span><strong id="raceRPM">900</strong></div>
-        <div class="stat"><span>DISTÂNCIA</span><strong id="raceDistance">0</strong><small>m</small></div>
-      </div>
-      <div class="bar"><div class="bar-fill" id="raceBar" style="width:0%"></div></div>
-      <div class="race-controls">
-        <button class="btn orange" data-race-start>🏁 INICIAR</button>
-        <button class="btn" id="accelerator" data-accelerate>ACELERAR</button>
-      </div>
-      <p id="raceMessage">Toque em iniciar e segure o acelerador durante a prova.</p>
-    </div>
-    <div class="panel">
-      <h3>Recorde pessoal</h3>
-      <p>${state.bestTime ? state.bestTime.toFixed(2)+" segundos" : "Nenhum tempo registrado."}</p>
-      <p>Provas concluídas: ${state.races}</p>
-    </div>`;
-}
-
-function render() {
-  const screens = {
-    garage:garageScreen,
-    shop:shopScreen,
-    workshop:workshopScreen,
-    dyno:dynoScreen,
-    drag:dragScreen
-  };
-
-  $("screen").innerHTML = (screens[currentScreen] || garageScreen)();
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.screen === currentScreen);
-  });
-  updateMoney();
-}
-
-function switchScreen(screen) {
-  stopRace();
-  currentScreen = screen;
-  render();
-}
-
-function buyCar(id) {
-  const c = cars.find(x => x.id === id);
-  if (!c || state.ownedCars.includes(id)) return;
-
-  if (state.money < c.price) {
-    toast("Dinheiro insuficiente!");
     return;
   }
 
-  state.money -= c.price;
-  state.ownedCars.push(id);
-  state.installed[id] = [];
-  save();
-  toast(c.name + " comprado!");
-  render();
-}
-
-function buyOrRemovePart(id, action) {
-  const p = parts.find(x => x.id === id);
-  if (!p) return;
-
-  if (!state.installed[state.currentCar]) {
-    state.installed[state.currentCar] = [];
-  }
-
-  const list = state.installed[state.currentCar];
-  const index = list.indexOf(id);
-
-  if (action === "install") {
-    if (index >= 0) return;
-    if (state.money < p.price) {
-      toast("Dinheiro insuficiente!");
-      return;
-    }
-
-    state.money -= p.price;
-    list.push(id);
-    toast(p.name + " instalado!");
-  } else {
-    if (index < 0) return;
-    list.splice(index, 1);
-    state.money += Math.round(p.price * 0.5);
-    toast("Peça removida. Você recebeu 50% do valor.");
-  }
-
-  save();
-  render();
-}
-
-function playSound(frequency = 440, duration = .12, type = "sine") {
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(frequency, audioContext.currentTime);
-    gain.gain.setValueAtTime(.08, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
-
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.start();
-    osc.stop(audioContext.currentTime + duration);
-  } catch(e) {}
-}
-
-function engineSound() {
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-
-    if (engineOscillator) return;
-
-    engineOscillator = audioContext.createOscillator();
-    engineGain = audioContext.createGain();
-
-    engineOscillator.type = "sawtooth";
-    engineOscillator.frequency.value = 75;
-    engineGain.gain.value = .025;
-
-    engineOscillator.connect(engineGain);
-    engineGain.connect(audioContext.destination);
-    engineOscillator.start();
-  } catch(e) {}
-}
-
-function setEngineRPM(rpm) {
-  if (!engineOscillator || !audioContext) return;
-  engineOscillator.frequency.setTargetAtTime(rpm / 18, audioContext.currentTime, .06);
-}
-
-function stopEngine() {
-  if (engineOscillator) {
-    try { engineOscillator.stop(); } catch(e) {}
-    engineOscillator = null;
-    engineGain = null;
-  }
-}
-
-function runDyno() {
-  const s = stats();
-  const button = document.querySelector("[data-dyno]");
-  const result = $("dynoResult");
-  if (!button || !result) return;
-
-  button.disabled = true;
-  result.textContent = "Motor acelerando...";
-
-  engineSound();
-  let count = 0;
-  const timer = setInterval(() => {
-    count++;
-    setEngineRPM(1000 + count * 550);
-    $("dynoHP").textContent = Math.round(s.hp * count / 5);
-
-    if (count >= 5) {
-      clearInterval(timer);
-      stopEngine();
-      $("dynoHP").textContent = s.hp;
-      result.textContent = `Teste concluído! ${s.hp} cv e ${s.torque} kgfm estimados.`;
-      button.disabled = false;
-      playSound(700, .2);
-    }
-  }, 350);
-}
-
-function startRace() {
-  if (raceRunning) return;
-
-  raceProgress = 0;
-  racePower = 0;
-  raceRunning = true;
-  raceStartedAt = performance.now();
-  raceHold = false;
-
-  const msg = $("raceMessage");
-  if (msg) msg.textContent = "LARGADA! Segure o acelerador!";
-  engineSound();
-
-  raceInterval = setInterval(() => {
-    if (!raceRunning) return;
-
-    const s = stats();
-    const acceleration = (s.hp / car().weight) * .55;
-    const gain = raceHold ? acceleration * 1.5 : acceleration * .12;
-
-    raceProgress += gain;
-    raceProgress = Math.min(100, raceProgress);
-
-    const speed = Math.round(raceProgress * 2.1);
-    const rpm = Math.round(900 + raceProgress * (raceHold ? 70 : 20));
-
-    const position = Math.min(30 + raceProgress * .62, 90);
-
-    const raceCar = $("raceCar");
-    if (raceCar) raceCar.style.left = position + "%";
-
-    $("raceSpeed").textContent = speed;
-    $("raceRPM").textContent = Math.min(rpm, 7500);
-    $("raceDistance").textContent = Math.round(raceProgress * 2.01);
-    $("raceBar").style.width = raceProgress + "%";
-
-    setEngineRPM(rpm);
-
-    if (raceProgress >= 100) finishRace();
-  }, 100);
-}
-
-function finishRace() {
-  if (!raceRunning) return;
-
-  raceRunning = false;
-  clearInterval(raceInterval);
-  stopEngine();
-
-  const elapsed = (performance.now() - raceStartedAt) / 1000;
-  state.races++;
-
-  if (!state.bestTime || elapsed < state.bestTime) {
-    state.bestTime = elapsed;
-  }
-
-  const reward = 350;
-  state.money += reward;
-  save();
-
-  $("raceMessage").textContent =
-    `Chegada! Tempo: ${elapsed.toFixed(2)}s. Prêmio: ${money(reward)}.`;
-
-  toast("Arrancada concluída!");
-  playSound(800, .3);
-  render();
-}
-
-function stopRace() {
-  raceRunning = false;
-  raceHold = false;
-  clearInterval(raceInterval);
-  stopEngine();
-}
-
-$("screen").addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button) return;
-
-  if (button.dataset.screen) {
-    switchScreen(button.dataset.screen);
-  }
-
-  if (button.dataset.buyCar) {
-    buyCar(button.dataset.buyCar);
-  }
-
-  if (button.dataset.part) {
-    buyOrRemovePart(button.dataset.part, button.dataset.action);
-  }
-
-  if (button.dataset.category) {
-    category = button.dataset.category;
-    render();
-  }
-
-  if (button.hasAttribute("data-dyno")) {
-    runDyno();
-  }
-
-  if (button.hasAttribute("data-race-start")) {
-    startRace();
-  }
+  game=new Phaser.Game(config);
 });
 
-document.querySelector(".navigation").addEventListener("click", event => {
-  const button = event.target.closest("[data-screen]");
-  if (button) switchScreen(button.dataset.screen);
-});
-
-$("screen").addEventListener("pointerdown", event => {
-  if (event.target.closest("[data-accelerate]")) {
-    if (!raceRunning) {
-      toast("Inicie a prova primeiro!");
-      return;
-    }
-    raceHold = true;
-  }
-});
-
-$("screen").addEventListener("pointerup", () => {
-  raceHold = false;
-});
-
-$("screen").addEventListener("pointercancel", () => {
-  raceHold = false;
-});
-
-$("screen").addEventListener("pointerleave", () => {
-  raceHold = false;
-});
-
-updateMoney();
-render();
+window.addEventListener("pagehide",soundStop);
